@@ -253,7 +253,7 @@
       <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
         <button id="tabDownloaderBtn" type="button" class="platform-pill active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
           <i data-lucide="download-cloud" class="w-4 h-4"></i>
-          <span data-i18n="tabDownloader">ទាញយកវីដេអូ & Profile</span>
+          <span data-i18n="tabDownloader">ទាញយកវីដេអូ</span>
         </button>
         <button id="tabDubbingBtn" type="button" class="platform-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 text-zinc-300">
           <i data-lucide="clapperboard" class="w-4 h-4 text-red-400"></i>
@@ -271,7 +271,7 @@
             <span class="text-red-500"> NIT TOOLS</span>
           </h1>
           <p class="text-xs sm:text-sm text-theme-body text-zinc-300" data-i18n="heroSubtitle">
-            គាំទ្រទាញយកវីដេអូទោល ឬទាញយកម្ដង ១ Profile ទាំង TikTok, YouTube, Facebook និងវេបសាយផ្សេងៗ រក្សាទុកចូលទូរស័ព្ទ (Photos) ឬកុំព្យូទ័រ។
+            បិទភ្ជាប់តំណភ្ជាប់វីដេអូពី Facebook, TikTok ឬ YouTube ដើម្បីជ្រើសរើសកម្រិតច្បាស់តាមចិត្តចាប់ពី 360p រហូតដល់ 4K Ultra HD ឬបំប្លែងជា MP3។
           </p>
         </section>
 
@@ -281,14 +281,22 @@
             <div class="neon-border-inner p-4 sm:p-6 space-y-4">
 
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2" id="dlModePills">
-                  <button type="button" data-dlmode="single" class="platform-pill active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
-                    <i data-lucide="video" class="w-4 h-4"></i>
-                    <span data-i18n="modeSingle">វីដេអូ ១ (Single)</span>
+                <div class="flex flex-wrap items-center gap-2" id="platformPills">
+                  <button type="button" data-platform="auto" class="platform-pill active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>ស្វ័យប្រវត្តិ</span>
                   </button>
-                  <button type="button" data-dlmode="profile" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-zinc-300">
-                    <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i>
-                    <span data-i18n="modeProfile">ដោនម្ដង ១ Profile / Playlist</span>
+                  <button type="button" data-platform="youtube" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                    <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i>
+                    <span>YouTube</span>
+                  </button>
+                  <button type="button" data-platform="tiktok" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                    <i data-lucide="music-2" class="w-4 h-4 text-rose-400"></i>
+                    <span>TikTok</span>
+                  </button>
+                  <button type="button" data-platform="facebook" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                    <i data-lucide="facebook" class="w-4 h-4 text-blue-400"></i>
+                    <span>Facebook</span>
                   </button>
                 </div>
                 <span id="detectedBadge" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30"></span>
@@ -299,7 +307,7 @@
                   <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                     <i data-lucide="link-2" class="w-5 h-5 text-red-400"></i>
                   </div>
-                  <input id="videoUrlInput" type="url" autocomplete="off" placeholder="បិទភ្ជាប់ Link វីដេអូ ឬ Link Profile (TikTok, YouTube, Facebook...)..." class="url-input-box w-full pl-11 pr-24 py-3.5 rounded-xl bg-black/70 border border-red-500/30 focus:border-red-500 outline-none text-sm text-white placeholder-zinc-500" />
+                  <input id="videoUrlInput" type="url" autocomplete="off" placeholder="បិទភ្ជាប់តំណភ្ជាប់ (URL) ពី YouTube, TikTok ឬ Facebook នៅទីនេះ..." class="url-input-box w-full pl-11 pr-24 py-3.5 rounded-xl bg-black/70 border border-red-500/30 focus:border-red-500 outline-none text-sm text-white placeholder-zinc-500" />
                   <div class="absolute inset-y-0 right-1.5 flex items-center gap-1">
                     <button id="clearUrlBtn" type="button" class="hidden p-1.5 rounded-lg text-zinc-400 hover:text-red-500"><i data-lucide="x" class="w-4 h-4"></i></button>
                     <button id="pasteBtn" type="button" class="nav-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 border border-white/10 text-zinc-200"><span data-i18n="paste">បិទភ្ជាប់</span></button>
@@ -369,28 +377,6 @@
                 </button>
               </div>
               <p id="dlStatusMsg" class="hidden text-xs text-center font-semibold text-amber-400"></p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Profile / Batch Result Section -->
-        <section id="profileResultSection" class="hidden max-w-5xl mx-auto">
-          <div class="neon-border-box">
-            <div class="neon-border-inner p-4 sm:p-6 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 id="profileTitle" class="text-lg font-bold text-theme-title text-white">Profile Videos</h2>
-                  <p class="text-xs text-theme-muted text-zinc-400" data-i18n="profileHint">ជ្រើសរើសវីដេអូដើម្បីទាញយករួមគ្នាជា ZIP (អតិបរមា ១០ វីដេអូម្ដង)</p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button id="selectAllProfileBtn" type="button" class="nav-chip px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 border border-white/10 text-zinc-200">Select All</button>
-                  <button id="downloadBatchBtn" type="button" class="btn-red-lightning px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5">
-                    <i data-lucide="archive" class="w-4 h-4"></i>
-                    <span data-i18n="downloadZip">ទាញយកទាំងអស់ (ZIP)</span>
-                  </button>
-                </div>
-              </div>
-              <div id="profileVideoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
           </div>
         </section>
@@ -714,12 +700,11 @@
       document.getElementById('tabDownloaderBtn').classList.remove('active');
     });
 
-    // 3. DOWNLOADER & PROFILE BATCH
-    document.querySelectorAll('#dlModePills .platform-pill').forEach(btn => {
+    // 3. DOWNLOADER
+    document.querySelectorAll('#platformPills .platform-pill').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#dlModePills .platform-pill').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#platformPills .platform-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        state.dlMode = btn.getAttribute('data-dlmode');
       });
     });
 
@@ -745,24 +730,13 @@
       btn.textContent = 'កំពុងវិភាគ...';
 
       try {
-        if (state.dlMode === 'profile') {
-          const res = await fetch('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Error');
-          state.profileVideos = data.videos || [];
-          renderProfileVideos(data.profile_title);
-          document.getElementById('resultSection').classList.add('hidden');
-          document.getElementById('profileResultSection').classList.remove('hidden');
-        } else {
-          const res = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Error');
-          state.currentVideo = { ...data, url };
-          state.selectedQualityId = data.qualities[0].id;
-          showSingleResult();
-          document.getElementById('profileResultSection').classList.add('hidden');
-          document.getElementById('resultSection').classList.remove('hidden');
-        }
+        const res = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error');
+        state.currentVideo = { ...data, url };
+        state.selectedQualityId = data.qualities[0].id;
+        showSingleResult();
+        document.getElementById('resultSection').classList.remove('hidden');
         spawnLightning();
       } catch (err) {
         showToast(err.message, 'error');
@@ -870,44 +844,6 @@
       if (!v) return;
       window.location.href = `/api/download?url=${encodeURIComponent(v.url)}&quality=${encodeURIComponent(state.selectedQualityId)}`;
       showToast('កំពុងទាញយក...', 'success');
-    });
-
-    function renderProfileVideos(title) {
-      document.getElementById('profileTitle').textContent = `${title} (${state.profileVideos.length})`;
-      const grid = document.getElementById('profileVideoGrid');
-      grid.innerHTML = '';
-      state.profileVideos.forEach(v => {
-        const el = document.createElement('label');
-        el.className = 'feature-card p-3 rounded-xl flex items-center gap-3 cursor-pointer';
-        el.innerHTML = `
-          <input type="checkbox" value="${v.url}" checked class="profile-vid-chk accent-red-600 w-4 h-4 shrink-0" />
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold text-theme-title text-white truncate">${v.index}. ${v.title}</p>
-            <p class="text-[11px] text-theme-muted text-zinc-400">${v.duration}</p>
-          </div>
-        `;
-        grid.appendChild(el);
-      });
-    }
-
-    document.getElementById('selectAllProfileBtn').addEventListener('click', () => {
-      const chks = document.querySelectorAll('.profile-vid-chk');
-      const allChecked = Array.from(chks).every(c => c.checked);
-      chks.forEach(c => c.checked = !allChecked);
-    });
-
-    document.getElementById('downloadBatchBtn').addEventListener('click', async () => {
-      const urls = Array.from(document.querySelectorAll('.profile-vid-chk:checked')).map(c => c.value).slice(0, 10);
-      if (!urls.length) return showToast('សូមជ្រើសរើសវីដេអូយ៉ាងតិច ១!', 'error');
-      showToast(`កំពុងបង្រួម ${urls.length} វីដេអូជា ZIP... សូមរង់ចាំ!`, 'info');
-      const res = await fetch('/api/download_batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ urls, quality: '720p' }) });
-      if (!res.ok) return showToast('ទាញយក Batch បរាជ័យ', 'error');
-      const blob = await res.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'NIT_TOOLS_Profile_Videos.zip';
-      a.click();
-      showToast('ទាញយក ZIP បានជោគជ័យ!', 'success');
     });
 
     // 4. GENERAL AI CHAT WITH CODE BLOCKS

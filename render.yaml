@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: nit-tools-downloader
+    env: docker
+    plan: free
+    healthCheckPath: /health

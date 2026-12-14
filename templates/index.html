@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIT TOOLS — Video Downloader (YouTube • TikTok • Facebook)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red-core: #ff1e38;
+      --red-glow: #ff4d5e;
+      --red-deep: #7a0014;
+      --bg-dark: #070305;
+      --card-bg: rgba(16, 8, 11, 0.84);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Noto Sans Khmer', 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #lightning-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 30, 56, 0.14), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(180, 0, 30, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(255, 45, 70, 0.1), transparent 45%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes spinBorder {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .neon-border-box {
+      position: relative;
+      border-radius: 1.25rem;
+      padding: 1.5px;
+      overflow: hidden;
+      background: rgba(255, 30, 56, 0.22);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .neon-border-box::before {
+      content: "";
+      position: absolute;
+      inset: -120%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 240deg,
+        #ff1e38 295deg,
+        #ff8a96 325deg,
+        #ff1e38 355deg,
+        transparent 360deg
+      );
+      animation: spinBorder 4.5s linear infinite;
+      z-index: 0;
+    }
+
+    .neon-border-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: calc(1.25rem - 1.5px);
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .feature-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(18, 9, 12, 0.78);
+      border: 1px solid rgba(255, 30, 56, 0.22);
+      backdrop-filter: blur(12px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background 0.28s ease;
+    }
+
+    .feature-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent, rgba(255, 50, 75, 0.16), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: rgba(255, 45, 70, 0.75);
+      background: rgba(30, 11, 16, 0.9);
+      box-shadow: 0 14px 32px -8px rgba(255, 30, 56, 0.38), inset 0 0 18px rgba(255, 30, 56, 0.12);
+    }
+
+    .feature-card:hover::after {
+      left: 145%;
+    }
+
+    .feature-card:active {
+      transform: translateY(-2px) scale(0.99);
+    }
+
+    .quality-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .quality-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 46, 70, 0.65);
+      background: rgba(255, 30, 56, 0.1);
+      box-shadow: 0 8px 22px -6px rgba(255, 30, 56, 0.35);
+    }
+
+    .quality-card.selected {
+      border-color: #ff2a44;
+      background: linear-gradient(135deg, rgba(255, 30, 56, 0.22), rgba(120, 0, 20, 0.25));
+      box-shadow: 0 0 22px rgba(255, 30, 56, 0.35), inset 0 0 12px rgba(255, 40, 65, 0.18);
+    }
+
+    .btn-red-lightning {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ff1e38 0%, #b8001f 100%);
+      box-shadow: 0 6px 24px -4px rgba(255, 30, 56, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-red-lightning::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.55s ease;
+    }
+
+    .btn-red-lightning:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px -2px rgba(255, 30, 56, 0.8);
+      filter: brightness(1.08);
+    }
+
+    .btn-red-lightning:hover::before {
+      transform: translateX(100%);
+    }
+
+    .btn-red-lightning:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .platform-pill {
+      transition: all 0.22s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .platform-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 45, 70, 0.55);
+      background: rgba(255, 30, 56, 0.12);
+    }
+
+    .platform-pill.active {
+      border-color: #ff2a44;
+      background: rgba(255, 30, 56, 0.22);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 30, 56, 0.32);
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 30, 56, 0.65)); }
+      50% { filter: drop-shadow(0 0 22px rgba(255, 65, 85, 0.95)); }
+    }
+
+    .logo-glow {
+      animation: logoPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .toast-item {
+      animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0406; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 30, 56, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 30, 56, 0.75); }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-600 selection:text-white">
+
+  <canvas id="lightning-canvas"></canvas>
+  <div class="bg-vignette"></div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+
+    <header class="border-b border-red-500/20 bg-black/50 backdrop-blur-md sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a href="#top" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-950 border border-red-400/50 flex items-center justify-center logo-glow transition-transform duration-300 group-hover:scale-105">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="rgba(255,255,255,0.22)"></polygon>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg sm:text-xl font-extrabold tracking-wider text-white">NIT <span class="text-red-500">TOOLS</span></span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30">4K Ready</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-none" data-i18n="tagline">កម្មវិធីទាញយកវីដេអូល្បឿនលឿន</p>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <button id="stormToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-950/50 hover:bg-red-900/60 border border-red-500/30 text-red-200 transition-all hover:scale-105 active:scale-95" title="Toggle Red Lightning">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-red-400"></i>
+            <span id="stormLabel" class="hidden sm:inline">រន្ទះ: ធម្មតា</span>
+          </button>
+
+          <button id="langToggleBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-zinc-200 transition-all hover:scale-105 active:scale-95">
+            EN / ខ្មែរ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+
+      <section class="text-center space-y-4 max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-500/15 border border-red-500/35 text-red-300 text-xs font-semibold shadow-lg shadow-red-950/30">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+          <span data-i18n="badge">គាំទ្រ YouTube • TikTok (គ្មាន Logo) • Facebook Reels/HD</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+          <span data-i18n="heroTitle1">ទាញយកវីដេអូច្បាស់ត្រជាក់ភ្នែកជាមួយ</span>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-red-500 to-rose-300 drop-shadow-[0_0_20px_rgba(255,30,56,0.65)]"> NIT TOOLS</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-zinc-300 max-w-2xl mx-auto leading-relaxed" data-i18n="heroSubtitle">
+          បិទភ្ជាប់តំណភ្ជាប់វីដេអូពី Facebook, TikTok ឬ YouTube ដើម្បីជ្រើសរើសកម្រិតច្បាស់តាមចិត្តចាប់ពី 360p រហូតដល់ 4K Ultra HD ឬបំប្លែងជា MP3។
+        </p>
+      </section>
+
+      <section class="max-w-4xl mx-auto">
+        <div class="neon-border-box shadow-2xl shadow-red-950/50">
+          <div class="neon-border-inner p-4 sm:p-6 space-y-5">
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2" id="platformPills">
+                <button type="button" data-platform="auto" class="platform-pill active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-200">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-red-400"></i>
+                  <span data-i18n="platAuto">ស្វ័យប្រវត្តិ</span>
+                </button>
+                <button type="button" data-platform="youtube" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i>
+                  <span>YouTube</span>
+                </button>
+                <button type="button" data-platform="tiktok" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="music-2" class="w-4 h-4 text-rose-400"></i>
+                  <span>TikTok</span>
+                </button>
+                <button type="button" data-platform="facebook" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="facebook" class="w-4 h-4 text-blue-400"></i>
+                  <span>Facebook</span>
+                </button>
+              </div>
+
+              <span id="detectedBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30"></span>
+            </div>
+
+            <form id="analyzeForm" class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1 group">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                  <i data-lucide="link-2" class="w-5 h-5 text-red-400 group-focus-within:text-red-300 transition-colors"></i>
+                </div>
+                <input
+                  id="videoUrlInput"
+                  type="url"
+                  autocomplete="off"
+                  placeholder="បិទភ្ជាប់តំណភ្ជាប់ (URL) ពី YouTube, TikTok ឬ Facebook នៅទីនេះ..."
+                  class="w-full pl-11 pr-24 py-3.5 rounded-xl bg-black/70 border border-red-500/30 focus:border-red-500 focus:ring-2 focus:ring-red-500/30 outline-none text-sm sm:text-base text-white placeholder-zinc-500 transition-all"
+                />
+                <div class="absolute inset-y-0 right-1.5 flex items-center gap-1">
+                  <button id="clearUrlBtn" type="button" class="hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors" title="Clear">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                  <button id="pasteBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-red-500/25 text-zinc-200 border border-white/10 hover:border-red-500/40 transition-all">
+                    <span data-i18n="paste">បិទភ្ជាប់</span>
+                  </button>
+                </div>
+              </div>
+
+              <button id="analyzeBtn" type="submit" class="btn-red-lightning px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span data-i18n="analyzeBtn">វិភាគវីដេអូ</span>
+              </button>
+            </form>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+              <span data-i18n="trySample">សាកល្បងតំណភ្ជាប់គំរូ:</span>
+              <button type="button" class="sample-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-zinc-300 hover:text-white transition-all" data-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+                YouTube 4K
+              </button>
+              <button type="button" class="sample-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-zinc-300 hover:text-white transition-all" data-url="https://www.tiktok.com/@nittools/video/7429104821923">
+                TikTok (No Watermark)
+              </button>
+              <button type="button" class="sample-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-zinc-300 hover:text-white transition-all" data-url="https://www.facebook.com/watch/?v=998877665544">
+                Facebook HD
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section id="resultSection" class="hidden max-w-4xl mx-auto">
+        <div class="neon-border-box">
+          <div class="neon-border-inner p-4 sm:p-6 space-y-6">
+
+            <div class="flex flex-col md:flex-row gap-5 items-start">
+              <div class="relative w-full md:w-64 aspect-video rounded-xl overflow-hidden border border-red-500/30 bg-zinc-900 shrink-0 group">
+                <div id="thumbArt" class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-red-950 via-zinc-950 to-black">
+                  <i id="thumbIcon" data-lucide="play-circle" class="w-12 h-12 text-red-500 mb-2 group-hover:scale-110 transition-transform"></i>
+                  <span id="thumbPlatformLabel" class="text-xs font-bold uppercase tracking-widest text-red-300">VIDEO PREVIEW</span>
+                </div>
+                <span id="videoDuration" class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-white text-xs font-bold border border-white/10">03:45</span>
+              </div>
+
+              <div class="flex-1 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="resultPlatformTag" class="px-2.5 py-1 rounded-md text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/35">YouTube</span>
+                  <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" data-i18n="readyTag">រួចរាល់សម្រាប់ទាញយក</span>
+                </div>
+                <h2 id="videoTitle" class="text-lg sm:text-xl font-bold text-white leading-snug">Video Title</h2>
+                <p id="videoAuthor" class="text-xs sm:text-sm text-zinc-400 flex items-center gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-red-400"></i>
+                  <span>Channel Name</span>
+                </p>
+
+                <div id="watermarkToggleWrap" class="hidden pt-1">
+                  <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/25 hover:border-red-500/50 transition-colors">
+                    <input id="noWatermarkCheck" type="checkbox" checked class="accent-red-600 w-4 h-4 rounded" />
+                    <span class="text-xs font-semibold text-red-200" data-i18n="noWatermark">លុប Logo TikTok (No Watermark)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-zinc-200 flex items-center gap-2">
+                  <i data-lucide="sliders-horizontal" class="w-4 h-4 text-red-400"></i>
+                  <span data-i18n="selectQuality">ជ្រើសរើសកម្រិតច្បាស់វីដេអូ (Quality):</span>
+                </h3>
+                <span id="selectedQualitySummary" class="text-xs font-semibold text-red-400">1080p Full HD • MP4</span>
+              </div>
+
+              <div id="qualityGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-white/10">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="text-xs text-zinc-400 space-y-0.5">
+                  <div class="font-semibold text-zinc-200" id="downloadTargetText">MP4 • 1080p Full HD (60fps)</div>
+                  <div data-i18n="demoNote">ភ្ជាប់ជាមួយម៉ាស៊ីនមេ NIT TOOLS (Flask + yt-dlp) រួចរាល់សម្រាប់ទាញយកវីដេអូពិត!</div>
+                </div>
+                <button id="startDownloadBtn" type="button" class="btn-red-lightning px-6 py-3 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 shrink-0">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span data-i18n="downloadNow">ទាញយកឥឡូវនេះ</span>
+                </button>
+              </div>
+
+              <div id="progressContainer" class="hidden space-y-1.5">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span id="progressStatus" class="text-red-300">កំពុងភ្ជាប់ Stream...</span>
+                  <span id="progressPercent" class="text-white">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-black/70 border border-red-500/30 overflow-hidden">
+                  <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-red-600 via-rose-500 to-amber-400 transition-all duration-150"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="flame" class="w-5 h-5 text-red-500"></i>
+            <span data-i18n="featuresTitle">មុខងារពិសេសរបស់ NIT TOOLS</span>
+          </h2>
+          <span class="text-xs text-zinc-400" data-i18n="hoverHint">ដាក់ Mouse ឬចុចលើមុខងារ</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button type="button" class="feature-card text-left p-5 rounded-2xl space-y-3" data-sample="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+            <div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/35 flex items-center justify-center text-red-400">
+              <i data-lucide="monitor-play" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-white text-base" data-i18n="feat1Title">កម្រិតច្បាស់ 4K / 2K / 1080p</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="feat1Desc">ទាញយកវីដេអូ YouTube & Facebook ច្បាស់ឥតខ្ចោះរហូតដល់ 2160p 60fps។</p>
+          </button>
+
+          <button type="button" class="feature-card text-left p-5 rounded-2xl space-y-3" data-sample="https://www.tiktok.com/@nittools/video/7429104821923">
+            <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-400">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-white text-base" data-i18n="feat2Title">TikTok គ្មាន Logo</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="feat2Desc">ទាញយកវីដេអូ TikTok ស្អាតគ្មាន Watermark ងាយស្រួលយកទៅកាត់តបន្ត។</p>
+          </button>
+
+          <button type="button" class="feature-card text-left p-5 rounded-2xl space-y-3" data-sample="https://www.facebook.com/watch/?v=998877665544">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
+              <i data-lucide="headphones" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-white text-base" data-i18n="feat3Title">ទាញយកសំឡេង MP3</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="feat3Desc">បំប្លែងវីដេអូចម្រៀងទៅជាឯកសារសំឡេង MP3 កម្រិត 320kbps យ៉ាងរហ័ស។</p>
+          </button>
+
+          <button type="button" class="feature-card text-left p-5 rounded-2xl space-y-3" id="scrollHistoryBtn">
+            <div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/35 flex items-center justify-center text-red-400">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-white text-base" data-i18n="feat4Title">ល្បឿនលឿន & ប្រវត្តិទាញយក</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="feat4Desc">តាមដានវីដេអូដែលបានទាញយក និងជ្រើសរើសទាញយកឡើងវិញបានភ្លាមៗ។</p>
+          </button>
+        </div>
+      </section>
+
+      <section id="historySection" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="history" class="w-5 h-5 text-red-500"></i>
+            <span data-i18n="historyTitle">ប្រវត្តិទាញយកថ្មីៗ</span>
+            <span id="historyCount" class="px-2 py-0.5 rounded-full text-xs bg-red-500/20 text-red-300 border border-red-500/30">0</span>
+          </h2>
+          <button id="clearHistoryBtn" type="button" class="hidden text-xs font-semibold text-zinc-400 hover:text-red-400 transition-colors">
+            <span data-i18n="clearHistory">លុបប្រវត្តិ</span>
+          </button>
+        </div>
+
+        <div id="historyList" class="rounded-2xl border border-red-500/20 bg-black/45 backdrop-blur-md p-4 text-center text-sm text-zinc-500">
+          <span data-i18n="noHistory">មិនទាន់មានប្រវត្តិទាញយកនៅឡើយទេ។ សូមបិទភ្ជាប់តំណភ្ជាប់ខាងលើដើម្បីចាប់ផ្តើម!</span>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="border-t border-red-500/20 bg-black/60 backdrop-blur-md py-5 px-4 text-center text-xs text-zinc-400">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>© 2026 <strong class="text-red-400">NIT TOOLS</strong> — All-in-One Video Downloader</span>
+        <span data-i18n="footerNote">គាំទ្រ YouTube • TikTok • Facebook • 4K Ultra HD</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    const canvas = document.getElementById('lightning-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0;
+    let bolts = [];
+    let particles = [];
+    let flashAlpha = 0;
+    let stormMode = 'normal';
+    let animFrameId = null;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(45, Math.floor((width * height) / 28000));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -0.2 - Math.random() * 0.5,
+          r: 1 + Math.random() * 2.2,
+          alpha: 0.25 + Math.random() * 0.55
+        });
+      }
+    }
+    initParticles();
+
+    function createBolt(startX, startY, endY, maxOffset, depth = 0) {
+      const segments = [];
+      let curX = startX;
+      let curY = startY;
+      const steps = depth === 0 ? 18 : 8;
+      const stepY = (endY - startY) / steps;
+
+      for (let i = 0; i < steps; i++) {
+        const nextY = curY + stepY;
+        const nextX = curX + (Math.random() - 0.5) * maxOffset;
+        segments.push({ x1: curX, y1: curY, x2: nextX, y2: nextY });
+
+        if (depth < 2 && Math.random() < (depth === 0 ? 0.34 : 0.2)) {
+          const branchEndY = nextY + stepY * (3 + Math.random() * 4);
+          const branchSegs = createBolt(nextX, nextY, Math.min(height, branchEndY), maxOffset * 0.75, depth + 1);
+          segments.push(...branchSegs);
+        }
+        curX = nextX;
+        curY = nextY;
+      }
+      return segments;
+    }
+
+    function spawnLightning() {
+      if (stormMode === 'off') return;
+      const startX = width * (0.1 + Math.random() * 0.8);
+      const segments = createBolt(startX, 0, height * (0.55 + Math.random() * 0.45), 68, 0);
+      bolts.push({
+        segments,
+        life: 1.0,
+        decay: stormMode === 'storm' ? 0.045 : 0.055
+      });
+      flashAlpha = stormMode === 'storm' ? 0.16 : 0.09;
+    }
+
+    let lastStrike = 0;
+    function renderBackground(timestamp) {
+      ctx.clearRect(0, 0, width, height);
+
+      if (flashAlpha > 0.002) {
+        ctx.fillStyle = `rgba(255, 25, 50, ${flashAlpha})`;
+        ctx.fillRect(0, 0, width, height);
+        flashAlpha *= 0.86;
+      }
+
+      if (stormMode !== 'off') {
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 45, 70, ${p.alpha})`;
+          ctx.fill();
+        }
+      }
+
+      const interval = stormMode === 'storm' ? 650 : 1900;
+      if (stormMode !== 'off' && timestamp - lastStrike > interval + Math.random() * interval) {
+        spawnLightning();
+        lastStrike = timestamp;
+      }
+
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const b = bolts[i];
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.strokeStyle = `rgba(255, 20, 48, ${b.life * 0.75})`;
+        ctx.lineWidth = 4.5;
+        ctx.shadowColor = '#ff1e38';
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        for (const s of b.segments) {
+          ctx.moveTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 220, 225, ${b.life * 0.92})`;
+        ctx.lineWidth = 1.4;
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.restore();
+
+        b.life -= b.decay;
+        if (b.life <= 0) bolts.splice(i, 1);
+      }
+
+      animFrameId = requestAnimationFrame(renderBackground);
+    }
+
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = requestAnimationFrame(renderBackground);
+
+    let lang = 'km';
+    const i18n = {
+      km: {
+        tagline: 'កម្មវិធីទាញយកវីដេអូល្បឿនលឿន',
+        badge: 'គាំទ្រ YouTube • TikTok (គ្មាន Logo) • Facebook Reels/HD',
+        heroTitle1: 'ទាញយកវីដេអូច្បាស់ត្រជាក់ភ្នែកជាមួយ',
+        heroSubtitle: 'បិទភ្ជាប់តំណភ្ជាប់វីដេអូពី Facebook, TikTok ឬ YouTube ដើម្បីជ្រើសរើសកម្រិតច្បាស់តាមចិត្តចាប់ពី 360p រហូតដល់ 4K Ultra HD ឬបំប្លែងជា MP3។',
+        platAuto: 'ស្វ័យប្រវត្តិ',
+        paste: 'បិទភ្ជាប់',
+        analyzeBtn: 'វិភាគវីដេអូ',
+        trySample: 'សាកល្បងតំណភ្ជាប់គំរូ:',
+        readyTag: 'រួចរាល់សម្រាប់ទាញយក',
+        noWatermark: 'លុប Logo TikTok (No Watermark)',
+        selectQuality: 'ជ្រើសរើសកម្រិតច្បាស់វីដេអូ (Quality):',
+        demoNote: 'ភ្ជាប់ជាមួយម៉ាស៊ីនមេ NIT TOOLS (Flask + yt-dlp) រួចរាល់សម្រាប់ទាញយកវីដេអូពិត!',
+        downloadNow: 'ទាញយកឥឡូវនេះ',
+        featuresTitle: 'មុខងារពិសេសរបស់ NIT TOOLS',
+        hoverHint: 'ដាក់ Mouse ឬចុចលើមុខងារ',
+        feat1Title: 'កម្រិតច្បាស់ 4K / 2K / 1080p',
+        feat1Desc: 'ទាញយកវីដេអូ YouTube & Facebook ច្បាស់ឥតខ្ចោះរហូតដល់ 2160p 60fps។',
+        feat2Title: 'TikTok គ្មាន Logo',
+        feat2Desc: 'ទាញយកវីដេអូ TikTok ស្អាតគ្មាន Watermark ងាយស្រួលយកទៅកាត់តបន្ត។',
+        feat3Title: 'ទាញយកសំឡេង MP3',
+        feat3Desc: 'បំប្លែងវីដេអូចម្រៀងទៅជាឯកសារសំឡេង MP3 កម្រិត 320kbps យ៉ាងរហ័ស។',
+        feat4Title: 'ល្បឿនលឿន & ប្រវត្តិទាញយក',
+        feat4Desc: 'តាមដានវីដេអូដែលបានទាញយក និងជ្រើសរើសទាញយកឡើងវិញបានភ្លាមៗ។',
+        historyTitle: 'ប្រវត្តិទាញយកថ្មីៗ',
+        clearHistory: 'លុបប្រវត្តិ',
+        noHistory: 'មិនទាន់មានប្រវត្តិទាញយកនៅឡើយទេ។ សូមបិទភ្ជាប់តំណភ្ជាប់ខាងលើដើម្បីចាប់ផ្តើម!',
+        footerNote: 'គាំទ្រ YouTube • TikTok • Facebook • 4K Ultra HD'
+      },
+      en: {
+        tagline: 'High-Speed Multi-Platform Downloader',
+        badge: 'Supports YouTube • TikTok (No Watermark) • Facebook Reels/HD',
+        heroTitle1: 'Download Crystal-Clear Videos with',
+        heroSubtitle: 'Paste any video link from Facebook, TikTok, or YouTube to pick your exact resolution from 360p up to 4K Ultra HD or extract crisp MP3 audio.',
+        platAuto: 'Auto Detect',
+        paste: 'Paste',
+        analyzeBtn: 'Analyze Video',
+        trySample: 'Try sample link:',
+        readyTag: 'Ready to Download',
+        noWatermark: 'Remove TikTok Logo (No Watermark)',
+        selectQuality: 'Select Video Quality / Format:',
+        demoNote: 'Interactive Preview: Run the Python Backend in the ZIP package for live local downloads.',
+        downloadNow: 'Download Now',
+        featuresTitle: 'NIT TOOLS Key Features',
+        hoverHint: 'Hover or click any feature',
+        feat1Title: '4K / 2K / 1080p Ultra HD',
+        feat1Desc: 'Download crisp YouTube & Facebook videos up to 2160p 60fps.',
+        feat2Title: 'TikTok No Watermark',
+        feat2Desc: 'Save clean TikTok clips without logos, ready for editing or reposting.',
+        feat3Title: 'MP3 Audio Extraction',
+        feat3Desc: 'Convert music videos into high-bitrate 320kbps MP3 audio instantly.',
+        feat4Title: 'Fast Engine & History',
+        feat4Desc: 'Track recent downloads and re-grab any quality in one click.',
+        historyTitle: 'Recent Downloads',
+        clearHistory: 'Clear History',
+        noHistory: 'No downloads yet. Paste a link above to get started!',
+        footerNote: 'Supports YouTube • TikTok • Facebook • 4K Ultra HD'
+      }
+    };
+
+    const state = {
+      platformFilter: 'auto',
+      currentVideo: null,
+      selectedQualityId: '1080p',
+      downloading: false,
+      history: []
+    };
+
+    try {
+      const saved = localStorage.getItem('nit_tools_dl_history');
+      if (saved) state.history = JSON.parse(saved);
+    } catch (e) {}
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'border-emerald-500/50 bg-zinc-950/95 text-emerald-200'
+        : type === 'error'
+          ? 'border-red-500/70 bg-red-950/95 text-red-100'
+          : 'border-red-500/45 bg-zinc-950/95 text-zinc-100';
+
+      el.className = `toast-item pointer-events-auto px-4 py-3 rounded-xl border ${colors} shadow-2xl shadow-red-950/40 backdrop-blur-md text-xs font-semibold flex items-center gap-2.5`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : 'bg-red-500'} shrink-0"></span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      const input = document.getElementById('videoUrlInput');
+      input.placeholder = lang === 'km'
+        ? 'បិទភ្ជាប់តំណភ្ជាប់ (URL) ពី YouTube, TikTok ឬ Facebook នៅទីនេះ...'
+        : 'Paste YouTube, TikTok, or Facebook video URL here...';
+      updateStormLabel();
+    }
+
+    function updateStormLabel() {
+      const label = document.getElementById('stormLabel');
+      if (lang === 'km') {
+        label.textContent = stormMode === 'normal' ? 'រន្ទះ: ធម្មតា' : stormMode === 'storm' ? 'រន្ទះ: ខ្លាំង' : 'រន្ទះ: បិទ';
+      } else {
+        label.textContent = stormMode === 'normal' ? 'Lightning: Normal' : stormMode === 'storm' ? 'Lightning: Storm' : 'Lightning: Off';
+      }
+    }
+
+    function detectPlatform(url) {
+      const u = url.toLowerCase();
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+      if (u.includes('tiktok.com')) return 'tiktok';
+      if (u.includes('facebook.com') || u.includes('fb.watch') || u.includes('fb.com')) return 'facebook';
+      return state.platformFilter !== 'auto' ? state.platformFilter : null;
+    }
+
+    function getVideoProfile(url, platform) {
+      const profiles = {
+        youtube: {
+          platformLabel: 'YouTube',
+          title: 'NIT TOOLS Showcase — 4K Cinematic Red Lightning Effects',
+          author: 'NIT999K Official',
+          duration: '04:18',
+          qualities: [
+            { id: '2160p', label: '4K Ultra HD', res: '2160p 60fps', ext: 'MP4', size: '284 MB', badge: 'BEST' },
+            { id: '1440p', label: '2K QHD', res: '1440p 60fps', ext: 'MP4', size: '162 MB', badge: 'QHD' },
+            { id: '1080p', label: 'Full HD', res: '1080p 60fps', ext: 'MP4', size: '86 MB', badge: 'HD+' },
+            { id: '720p', label: 'HD Ready', res: '720p 30fps', ext: 'MP4', size: '44 MB', badge: 'HD' },
+            { id: '480p', label: 'Standard', res: '480p', ext: 'MP4', size: '24 MB', badge: 'SD' },
+            { id: '360p', label: 'Data Saver', res: '360p', ext: 'MP4', size: '14 MB', badge: 'LITE' },
+            { id: 'mp3', label: 'Audio Only', res: '320 kbps', ext: 'MP3', size: '9.8 MB', badge: 'AUDIO' }
+          ]
+        },
+        tiktok: {
+          platformLabel: 'TikTok',
+          title: 'Trending TikTok Edit — Smooth Transitions & Bass Drop',
+          author: '@nittools.kh',
+          duration: '00:42',
+          qualities: [
+            { id: '1080p', label: 'Full HD (Clean)', res: '1080p 60fps', ext: 'MP4', size: '18.4 MB', badge: 'NO LOGO' },
+            { id: '720p', label: 'HD Clean', res: '720p 30fps', ext: 'MP4', size: '9.6 MB', badge: 'HD' },
+            { id: '480p', label: 'Standard', res: '480p', ext: 'MP4', size: '5.1 MB', badge: 'SD' },
+            { id: 'mp3', label: 'Original Sound', res: '320 kbps', ext: 'MP3', size: '1.6 MB', badge: 'AUDIO' }
+          ]
+        },
+        facebook: {
+          platformLabel: 'Facebook',
+          title: 'Facebook Reels & Watch — High Definition Stream',
+          author: 'NIT Media Page',
+          duration: '02:15',
+          qualities: [
+            { id: '1080p', label: 'Full HD', res: '1080p HD', ext: 'MP4', size: '52 MB', badge: 'BEST' },
+            { id: '720p', label: 'HD Video', res: '720p HD', ext: 'MP4', size: '28 MB', badge: 'HD' },
+            { id: '480p', label: 'SD Video', res: '480p SD', ext: 'MP4', size: '15 MB', badge: 'SD' },
+            { id: 'mp3', label: 'Audio Only', res: '192 kbps', ext: 'MP3', size: '4.2 MB', badge: 'AUDIO' }
+          ]
+        }
+      };
+      return { ...profiles[platform], platform, url };
+    }
+
+    function renderQualities() {
+      const grid = document.getElementById('qualityGrid');
+      const v = state.currentVideo;
+      if (!v) return;
+
+      if (!v.qualities.some(q => q.id === state.selectedQualityId)) {
+        state.selectedQualityId = v.qualities[0].id;
+      }
+
+      grid.innerHTML = '';
+      v.qualities.forEach(q => {
+        const isSelected = q.id === state.selectedQualityId;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `quality-card p-3.5 rounded-xl text-left flex flex-col justify-between gap-2 ${isSelected ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-sm font-extrabold text-white">${q.res}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${q.badge === 'BEST' || q.badge === 'NO LOGO' ? 'bg-red-500 text-white' : 'bg-white/10 text-zinc-300'}">${q.badge}</span>
+          </div>
+          <div class="text-xs text-zinc-300 font-medium">${q.label}</div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1 border-t border-white/10">
+            <span class="font-bold text-red-300">${q.ext}</span>
+            <span>${q.size}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedQualityId = q.id;
+          renderQualities();
+          updateSelectedSummary();
+        });
+        grid.appendChild(card);
+      });
+      updateSelectedSummary();
+    }
+
+    function updateSelectedSummary() {
+      const v = state.currentVideo;
+      if (!v) return;
+      const q = v.qualities.find(item => item.id === state.selectedQualityId) || v.qualities[0];
+      document.getElementById('selectedQualitySummary').textContent = `${q.res} • ${q.ext} (${q.size})`;
+      const wmText = (v.platform === 'tiktok' && document.getElementById('noWatermarkCheck').checked)
+        ? ' • No Watermark'
+        : '';
+      document.getElementById('downloadTargetText').textContent = `${q.ext} • ${q.label} (${q.res})${wmText}`;
+    }
+
+    function analyzeUrl(rawUrl) {
+      const url = rawUrl.trim();
+      if (!url) {
+        showToast(lang === 'km' ? 'សូមបិទភ្ជាប់តំណភ្ជាប់វីដេអូជាមុនសិន!' : 'Please paste a video URL first!', 'error');
+        return;
+      }
+
+      const platform = detectPlatform(url);
+      if (!platform) {
+        showToast(lang === 'km' ? 'តំណភ្ជាប់មិនត្រឹមត្រូវ! សូមប្រើតំណ YouTube, TikTok ឬ Facebook។' : 'Unsupported URL! Please use YouTube, TikTok, or Facebook.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('analyzeBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${lang === 'km' ? 'កំពុងវិភាគ...' : 'Analyzing...'}</span>`;
+      lucide.createIcons();
+
+      fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      })
+      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) throw new Error(data.error || 'Analyze failed');
+        state.currentVideo = {
+          platform,
+          platformLabel: data.platform,
+          title: data.title,
+          author: data.author,
+          duration: data.duration,
+          qualities: data.qualities,
+          url
+        };
+        state.selectedQualityId = state.currentVideo.qualities[0].id;
+        document.getElementById('resultPlatformTag').textContent = state.currentVideo.platformLabel;
+        document.getElementById('thumbPlatformLabel').textContent = `${state.currentVideo.platformLabel} • HD`;
+        document.getElementById('videoTitle').textContent = state.currentVideo.title;
+        document.getElementById('videoAuthor').querySelector('span').textContent = state.currentVideo.author;
+        document.getElementById('videoDuration').textContent = state.currentVideo.duration;
+        const wmWrap = document.getElementById('watermarkToggleWrap');
+        if (platform === 'tiktok') wmWrap.classList.remove('hidden'); else wmWrap.classList.add('hidden');
+        renderQualities();
+        const resSec = document.getElementById('resultSection');
+        resSec.classList.remove('hidden');
+        resSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        spawnLightning();
+        showToast(lang === 'km' ? `រកឃើញវីដេអូ ${state.currentVideo.platformLabel} រួចរាល់!` : `${state.currentVideo.platformLabel} video ready!`, 'success');
+      })
+      .catch(err => {
+        showToast(err.message, 'error');
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="search" class="w-4 h-4"></i><span>${i18n[lang].analyzeBtn}</span>`;
+        lucide.createIcons();
+      });
+      return;
+      setTimeout(() => {
+        state.currentVideo = getVideoProfile(url, platform);
+        state.selectedQualityId = state.currentVideo.qualities[0].id;
+
+        document.getElementById('resultPlatformTag').textContent = state.currentVideo.platformLabel;
+        document.getElementById('thumbPlatformLabel').textContent = `${state.currentVideo.platformLabel} • HD`;
+        document.getElementById('videoTitle').textContent = state.currentVideo.title;
+        document.getElementById('videoAuthor').querySelector('span').textContent = state.currentVideo.author;
+        document.getElementById('videoDuration').textContent = state.currentVideo.duration;
+
+        const wmWrap = document.getElementById('watermarkToggleWrap');
+        if (platform === 'tiktok') wmWrap.classList.remove('hidden');
+        else wmWrap.classList.add('hidden');
+
+        renderQualities();
+
+        const resSec = document.getElementById('resultSection');
+        resSec.classList.remove('hidden');
+        resSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="search" class="w-4 h-4"></i><span>${i18n[lang].analyzeBtn}</span>`;
+        lucide.createIcons();
+        spawnLightning();
+        showToast(lang === 'km' ? `រកឃើញវីដេអូ ${state.currentVideo.platformLabel} រួចរាល់!` : `${state.currentVideo.platformLabel} video ready!`, 'success');
+      }, 450);
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const count = document.getElementById('historyCount');
+      const clearBtn = document.getElementById('clearHistoryBtn');
+      count.textContent = state.history.length;
+
+      if (state.history.length === 0) {
+        clearBtn.classList.add('hidden');
+        list.innerHTML = `<span class="text-zinc-500 text-sm">${i18n[lang].noHistory}</span>`;
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      list.innerHTML = '';
+      list.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+
+      state.history.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'feature-card rounded-xl p-3.5 flex items-center justify-between gap-3 text-left';
+        row.innerHTML = `
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/30">${item.platformLabel}</span>
+              <span class="text-xs font-bold text-white">${item.quality} • ${item.ext}</span>
+            </div>
+            <p class="text-xs text-zinc-300 truncate">${item.title}</p>
+            <p class="text-[11px] text-zinc-500">${item.time}</p>
+          </div>
+          <button type="button" class="reanalyze-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/20 hover:bg-red-500 text-red-200 hover:text-white border border-red-500/35 transition-all shrink-0">
+            ${lang === 'km' ? 'បើក' : 'Open'}
+          </button>
+        `;
+        row.querySelector('.reanalyze-btn').addEventListener('click', () => {
+          document.getElementById('videoUrlInput').value = item.url;
+          analyzeUrl(item.url);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    let dlInterval = null;
+    document.getElementById('startDownloadBtn').addEventListener('click', () => {
+      if (state.downloading || !state.currentVideo) return;
+      state.downloading = true;
+
+      const v = state.currentVideo;
+      const q = v.qualities.find(item => item.id === state.selectedQualityId) || v.qualities[0];
+      const progWrap = document.getElementById('progressContainer');
+      const progBar = document.getElementById('progressBar');
+      const progPct = document.getElementById('progressPercent');
+      const progStatus = document.getElementById('progressStatus');
+      const dlBtn = document.getElementById('startDownloadBtn');
+
+      progWrap.classList.remove('hidden');
+      dlBtn.disabled = true;
+      let pct = 0;
+
+      if (dlInterval) clearInterval(dlInterval);
+      dlInterval = setInterval(() => {
+        pct += Math.floor(8 + Math.random() * 14);
+        if (pct >= 100) pct = 100;
+
+        progBar.style.width = `${pct}%`;
+        progPct.textContent = `${pct}%`;
+
+        if (pct < 40) progStatus.textContent = lang === 'km' ? 'កំពុងទាញទិន្នន័យ Stream...' : 'Fetching stream...';
+        else if (pct < 85) progStatus.textContent = lang === 'km' ? `កំពុងបញ្ចូលគុណភាព ${q.res}...` : `Merging ${q.res}...`;
+        else progStatus.textContent = lang === 'km' ? 'ជិតរួចរាល់ហើយ...' : 'Finalizing file...';
+
+        if (pct >= 100) {
+          clearInterval(dlInterval);
+          dlInterval = null;
+          state.downloading = false;
+          dlBtn.disabled = false;
+
+          state.history.unshift({
+            url: v.url,
+            title: v.title,
+            platformLabel: v.platformLabel,
+            quality: q.res,
+            ext: q.ext,
+            time: new Date().toLocaleTimeString()
+          });
+          state.history = state.history.slice(0, 6);
+          try {
+            localStorage.setItem('nit_tools_dl_history', JSON.stringify(state.history));
+          } catch (e) {}
+          renderHistory();
+          spawnLightning();
+          window.location.href = `/api/download?url=${encodeURIComponent(v.url)}&quality=${encodeURIComponent(q.id)}`;
+          showToast(lang === 'km' ? `កំពុងទាញយក ${q.res} (${q.ext})!` : `Downloading ${q.res} (${q.ext})!`, 'success');
+        }
+      }, 140);
+    });
+
+    document.getElementById('analyzeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      analyzeUrl(document.getElementById('videoUrlInput').value);
+    });
+
+    const urlInput = document.getElementById('videoUrlInput');
+    const clearUrlBtn = document.getElementById('clearUrlBtn');
+    const detectedBadge = document.getElementById('detectedBadge');
+
+    urlInput.addEventListener('input', () => {
+      const val = urlInput.value.trim();
+      clearUrlBtn.classList.toggle('hidden', !val);
+      const plat = detectPlatform(val);
+      if (plat && val) {
+        detectedBadge.textContent = plat.toUpperCase();
+        detectedBadge.classList.remove('hidden');
+        detectedBadge.classList.add('inline-flex');
+      } else {
+        detectedBadge.classList.add('hidden');
+        detectedBadge.classList.remove('inline-flex');
+      }
+    });
+
+    clearUrlBtn.addEventListener('click', () => {
+      urlInput.value = '';
+      clearUrlBtn.classList.add('hidden');
+      detectedBadge.classList.add('hidden');
+      urlInput.focus();
+    });
+
+    document.getElementById('pasteBtn').addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlInput.value = text;
+          urlInput.dispatchEvent(new Event('input'));
+          showToast(lang === 'km' ? 'បានបិទភ្ជាប់តំណភ្ជាប់!' : 'Link pasted!', 'info');
+        }
+      } catch (err) {
+        showToast(lang === 'km' ? 'សូមចុច Ctrl+V ដើម្បីបិទភ្ជាប់តំណភ្ជាប់' : 'Press Ctrl+V to paste your link', 'info');
+        urlInput.focus();
+      }
+    });
+
+    document.querySelectorAll('.sample-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const url = btn.getAttribute('data-url');
+        urlInput.value = url;
+        urlInput.dispatchEvent(new Event('input'));
+        analyzeUrl(url);
+      });
+    });
+
+    document.querySelectorAll('.feature-card[data-sample]').forEach(card => {
+      card.addEventListener('click', () => {
+        const url = card.getAttribute('data-sample');
+        urlInput.value = url;
+        urlInput.dispatchEvent(new Event('input'));
+        analyzeUrl(url);
+      });
+    });
+
+    document.getElementById('scrollHistoryBtn').addEventListener('click', () => {
+      document.getElementById('historySection').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('#platformPills .platform-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#platformPills .platform-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        state.platformFilter = pill.getAttribute('data-platform');
+      });
+    });
+
+    document.getElementById('noWatermarkCheck').addEventListener('change', updateSelectedSummary);
+
+    document.getElementById('stormToggleBtn').addEventListener('click', () => {
+      stormMode = stormMode === 'normal' ? 'storm' : stormMode === 'storm' ? 'off' : 'normal';
+      updateStormLabel();
+      if (stormMode !== 'off') spawnLightning();
+    });
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      lang = lang === 'km' ? 'en' : 'km';
+      applyTranslations();
+      renderHistory();
+      if (state.currentVideo) updateSelectedSummary();
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      state.history = [];
+      try { localStorage.removeItem('nit_tools_dl_history'); } catch (e) {}
+      renderHistory();
+      showToast(lang === 'km' ? 'បានលុបប្រវត្តិទាញយក' : 'History cleared', 'info');
+    });
+
+    lucide.createIcons();
+    applyTranslations();
+    renderHistory();
+  </script>
+</body>
+</html>

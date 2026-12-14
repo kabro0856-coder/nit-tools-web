@@ -379,7 +379,6 @@ def chat():
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if api_key:
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
             sys_prompt = (
                 "You are NIT AI, an expert full-stack developer, coding mentor, and general knowledge AI assistant "
                 "built into NIT TOOLS. You can write complete, ready-to-run HTML, CSS, JavaScript, Python, and other code, "
@@ -387,20 +386,28 @@ def chat():
                 "Always reply in the user's language (Khmer or English) and wrap code in proper markdown ```language blocks."
             )
             contents = []
-            for h in history[-6:]:
+            for h in history[:-1][-6:]:
+                txt = (h.get("text") or "").strip()
+                if not txt:
+                    continue
                 role = "user" if h.get("role") == "user" else "model"
-                contents.append({"role": role, "parts": [{"text": h.get("text", "")}]})
+                contents.append({"role": role, "parts": [{"text": txt}]})
             contents.append({"role": "user", "parts": [{"text": message}]})
 
             payload = {
-                "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                "system_instruction": {"parts": [{"text": sys_prompt}]},
                 "contents": contents,
             }
-            resp = requests.post(url, json=payload, timeout=30)
-            if resp.ok:
-                j = resp.json()
-                reply = j["candidates"][0]["content"]["parts"][0]["text"]
-                return jsonify({"reply": reply})
+            last_err = ""
+            for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+                resp = requests.post(url, json=payload, timeout=30)
+                if resp.ok:
+                    j = resp.json()
+                    reply = j["candidates"][0]["content"]["parts"][0]["text"]
+                    return jsonify({"reply": reply})
+                last_err = f"{model} ({resp.status_code}): {resp.text[:250]}"
+            return jsonify({"reply": f"Gemini API Error — {last_err}"})
         except Exception as e:
             return jsonify({"reply": f"Error calling Gemini API: {str(e)}"})
 

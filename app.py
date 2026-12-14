@@ -51,7 +51,7 @@ init_db()
 
 
 
-def call_gemini_generate(api_key: str, payload: dict, timeout: int = 30):
+def call_gemini_generate(api_key: str, payload: dict, timeout=(15, 120)):
     candidates = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]
     last_err = ""
     for model in candidates:
@@ -428,7 +428,7 @@ def chat():
                 "system_instruction": {"parts": [{"text": sys_prompt}]},
                 "contents": contents,
             }
-            reply, err = call_gemini_generate(api_key, payload, timeout=30)
+            reply, err = call_gemini_generate(api_key, payload, timeout=(15, 120))
             if reply:
                 return jsonify({"reply": reply})
             return jsonify({"reply": f"Gemini API Error — {err}"})
@@ -493,7 +493,7 @@ def dub_upload_translate():
                 ]
             }]
         }
-        raw, err = call_gemini_generate(api_key, payload, timeout=90)
+        raw, err = call_gemini_generate(api_key, payload, timeout=(15, 150))
         if not raw:
             return jsonify({"error": f"Gemini error: {err}"}), 500
         raw = raw.strip()

@@ -884,13 +884,23 @@
       appendChatMsg(q, 'user');
       state.chatHistory.push({ role: 'user', text: q });
 
+      const box = document.getElementById('aiChatMessages');
+      const typingEl = document.createElement('div');
+      typingEl.className = 'flex gap-2.5 items-start';
+      typingEl.innerHTML = '<div class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i></div><div class="px-3.5 py-2.5 rounded-2xl rounded-tl-none bg-red-500/15 border border-red-500/25 text-zinc-300 text-xs">កំពុងគិត និងសរសេរចម្លើយ...</div>';
+      box.appendChild(typingEl);
+      lucide.createIcons();
+      box.scrollTop = box.scrollHeight;
+
       try {
         const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: q, history: state.chatHistory, lang }) });
         const data = await res.json();
         const reply = data.reply || 'Error';
         state.chatHistory.push({ role: 'model', text: reply });
+        typingEl.remove();
         appendChatMsg(reply, 'ai');
       } catch (err) {
+        typingEl.remove();
         appendChatMsg('មិនអាចភ្ជាប់ AI បានទេ!', 'ai');
       }
     });

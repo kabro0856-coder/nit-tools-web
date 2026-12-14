@@ -2,6 +2,7 @@ import os
 import re
 import uuid
 from pathlib import Path
+import requests
 from flask import Flask, render_template, request, jsonify, send_file, after_this_request
 import yt_dlp
 
@@ -160,6 +161,43 @@ def download():
         return send_file(filename, as_attachment=True)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/chat", methods=["POST"])
+def chat():
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()
+    lang = data.get("lang", "km")
+    if not message:
+        return jsonify({"reply": "សូមសរសេរសំណួររបស់អ្នក!" if lang == "km" else "Please enter a message!"}), 400
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if api_key:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+            sys_prompt = "You are NIT AI, the helpful Khmer & English assistant for NIT TOOLS video downloader website. Keep answers concise and friendly."
+            payload = {
+                "contents": [{"parts": [{"text": f"{sys_prompt}\nUser: {message}"}]}]
+            }
+            resp = requests.post(url, json=payload, timeout=15)
+            if resp.ok:
+                j = resp.json()
+                reply = j["candidates"][0]["content"]["parts"][0]["text"]
+                return jsonify({"reply": reply})
+        except Exception:
+            pass
+
+    # Built-in smart fallback if GEMINI_API_KEY is not configured
+    m = message.lower()
+    if "tiktok" in m or "logo" in m or "watermark" in m:
+        reply = "ដើម្បីទាញយក TikTok គ្មាន Logo៖ បិទភ្ជាប់ Link TikTok -> ចុច វិភាគវីដេអូ -> ធីក 'លុប Logo TikTok' រួចទាញយក!" if lang == "km" else "Paste your TikTok URL, click Analyze, keep 'Remove TikTok Logo' checked, and download!"
+    elif "4k" in m or "1080" in m or "ffmpeg" in m:
+        reply = "វីដេអូ 4K និង 1080p ប្រើ FFmpeg លើ Server ដើម្បីបញ្ចូលរូបភាព និងសំឡេងឱ្យច្បាស់ល្អ។" if lang == "km" else "4K and 1080p streams use FFmpeg on the server to merge crisp video and audio."
+    elif "mp3" in m or "audio" in m or "សំឡេង" in m:
+        reply = "ជ្រើសរើសកាត 'Audio Only (320 kbps • MP3)' បន្ទាប់ពីវិភាគវីដេអូរួច ដើម្បីទាញយកតែសំឡេង។" if lang == "km" else "Pick the 'Audio Only (320 kbps • MP3)' card after analyzing to download audio only."
+    else:
+        reply = "សួស្តី! NIT TOOLS គាំទ្រ YouTube, TikTok និង Facebook (360p ដល់ 4K និង MP3)។ តើអ្នកត្រូវការជំនួយអ្វីដែរ?" if lang == "km" else "NIT TOOLS supports YouTube, TikTok, and Facebook (360p to 4K & MP3). How can I help?"
+    return jsonify({"reply": reply})
 
 
 if __name__ == "__main__":

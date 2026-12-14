@@ -11,6 +11,9 @@ import zipfile
 from pathlib import Path
 import edge_tts
 import requests
+import socket
+import urllib3.util.connection as urllib3_cn
+urllib3_cn.allowed_gai_family = lambda: socket.AF_INET
 from flask import Flask, render_template, request, jsonify, send_file, after_this_request
 import yt_dlp
 
@@ -51,33 +54,44 @@ init_db()
 
 
 
-def call_gemini_generate(api_key: str, payload: dict, timeout=(15, 120)):
-    candidates = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]
-    last_err = ""
-    for model in candidates:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        resp = requests.post(url, json=payload, timeout=timeout)
-        if resp.ok:
-            return resp.json()["candidates"][0]["content"]["parts"][0]["text"], None
-        last_err = f"{model} ({resp.status_code}): {resp.text[:250]}"
-        if resp.status_code not in (404, 400):
-            break
+_CACHED_MODEL = None
 
-    # Auto-discover available flash/pro model from Gemini API if hardcoded names returned 404
-    try:
-        m_resp = requests.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=15)
-        if m_resp.ok:
-            for m in m_resp.json().get("models", []):
-                name = (m.get("name") or "").replace("models/", "")
-                methods = m.get("supportedGenerationMethods") or []
-                if "generateContent" in methods and ("flash" in name or "gemini" in name):
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent?key={api_key}"
-                    resp = requests.post(url, json=payload, timeout=timeout)
-                    if resp.ok:
-                        return resp.json()["candidates"][0]["content"]["parts"][0]["text"], None
-                    last_err = f"{name} ({resp.status_code}): {resp.text[:250]}"
-    except Exception:
-        pass
+def call_gemini_generate(api_key: str, payload: dict, timeout=(8, 25)):
+    global _CACHED_MODEL
+    candidates = []
+    if _CACHED_MODEL:
+        candidates.append(_CACHED_MODEL)
+    for m in ("gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.8-flash"):
+        if m not in candidates:
+            candidates.append(m)
+
+    # Also discover available models from API if not cached yet
+    if not _CACHED_MODEL:
+        try:
+            m_resp = requests.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=(6, 10))
+            if m_resp.ok:
+                for m in m_resp.json().get("models", []):
+                    name = (m.get("name") or "").replace("models/", "")
+                    methods = m.get("supportedGenerationMethods") or []
+                    if "generateContent" in methods and "flash" in name and name not in candidates:
+                        candidates.insert(0, name)
+        except Exception:
+            pass
+
+    last_err = ""
+    for model in candidates[:5]:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            resp = requests.post(url, json=payload, timeout=timeout)
+            if resp.ok:
+                _CACHED_MODEL = model
+                return resp.json()["candidates"][0]["content"]["parts"][0]["text"], None
+            last_err = f"{model} ({resp.status_code}): {resp.text[:220]}"
+            if resp.status_code in (401, 403):
+                break
+        except Exception as e:
+            last_err = f"{model}: {str(e)}"
+            continue
     return None, last_err
 
 def detect_platform(url: str) -> str:
@@ -428,7 +442,7 @@ def chat():
                 "system_instruction": {"parts": [{"text": sys_prompt}]},
                 "contents": contents,
             }
-            reply, err = call_gemini_generate(api_key, payload, timeout=(15, 120))
+            reply, err = call_gemini_generate(api_key, payload, timeout=(8, 30))
             if reply:
                 return jsonify({"reply": reply})
             return jsonify({"reply": f"Gemini API Error — {err}"})
@@ -493,7 +507,7 @@ def dub_upload_translate():
                 ]
             }]
         }
-        raw, err = call_gemini_generate(api_key, payload, timeout=(15, 150))
+        raw, err = call_gemini_generate(api_key, payload, timeout=(10, 90))
         if not raw:
             return jsonify({"error": f"Gemini error: {err}"}), 500
         raw = raw.strip()

@@ -43,6 +43,25 @@ def init_db():
 init_db()
 
 
+
+def get_yt_opts(extra: dict = None) -> dict:
+    opts = {
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android_vr", "ios", "tv", "web"]
+            }
+        }
+    }
+    cookies_txt = os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if cookies_txt:
+        cookie_path = "/tmp/yt_cookies.txt"
+        with open(cookie_path, "w", encoding="utf-8") as cf:
+            cf.write(cookies_txt)
+        opts["cookiefile"] = cookie_path
+    if extra:
+        opts.update(extra)
+    return opts
+
 def detect_platform(url: str) -> str:
     u = url.lower()
     if "youtube.com" in u or "youtu.be" in u:
@@ -131,12 +150,12 @@ def analyze():
     if not url:
         return jsonify({"error": "សូមបញ្ចូលតំណភ្ជាប់វីដេអូ!"}), 400
 
-    ydl_opts = {
+    ydl_opts = get_yt_opts({
         "quiet": True,
         "no_warnings": True,
         "skip_download": True,
         "noplaylist": True,
-    }
+    })
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -212,7 +231,7 @@ def download():
     out_tmpl = str(DOWNLOAD_DIR / f"NIT_TOOLS_{job_id}_%(title).50s.%(ext)s")
 
     if quality == "mp3":
-        ydl_opts = {
+        ydl_opts = get_yt_opts({
             "format": "bestaudio/best",
             "outtmpl": out_tmpl,
             "noplaylist": True,
@@ -221,15 +240,15 @@ def download():
                 "preferredcodec": "mp3",
                 "preferredquality": "320",
             }],
-        }
+        })
     else:
         height = re.sub(r"\D", "", quality) or "1080"
-        ydl_opts = {
+        ydl_opts = get_yt_opts({
             "format": f"bestvideo[height<={height}]+bestaudio/best[height<={height}]/best",
             "merge_output_format": "mp4",
             "outtmpl": out_tmpl,
             "noplaylist": True,
-        }
+        })
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:

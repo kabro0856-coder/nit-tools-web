@@ -1,3 +1,5 @@
+import struct
+import zlib
 import os
 import re
 import sqlite3
@@ -6,7 +8,7 @@ import uuid
 from pathlib import Path
 import urllib.request
 import urllib.parse
-from flask import Flask, render_template, request, jsonify, send_file, after_this_request, Response
+from flask import Flask, render_template, request, jsonify, send_file, send_from_directory, after_this_request, Response
 import yt_dlp
 
 app = Flask(__name__)
@@ -108,6 +110,81 @@ def proxy_thumb():
         return Response(data, mimetype=ctype, headers={"Cache-Control": "public, max-age=3600"})
     except Exception:
         return "", 404
+
+
+
+
+def _make_nit_tools_icon_png(size: int = 180) -> bytes:
+    """Pure-Python 180x180 dark/red 'N' PNG icon (used if static/logo.png is absent)."""
+    rows = []
+    cx = cy = size / 2.0
+    r_outer = size * 0.44
+    r_inner = size * 0.39
+    for y in range(size):
+        row = bytearray([0])
+        for x in range(size):
+            dx, dy = x - cx, y - cy
+            dist = (dx * dx + dy * dy) ** 0.5
+            r, g, b, a = 7, 3, 5, 255
+            if r_inner <= dist <= r_outer:
+                r, g, b = 255, 30, 56
+            elif dist < r_inner:
+                nx, ny = x / size, y / size
+                in_n = False
+                if 0.28 <= ny <= 0.72:
+                    if 0.30 <= nx <= 0.38 or 0.62 <= nx <= 0.70:
+                        in_n = True
+                    elif 0.35 <= nx <= 0.65:
+                        diag_y = 0.28 + (nx - 0.34) / 0.32 * 0.44
+                        if abs(ny - diag_y) <= 0.055:
+                            in_n = True
+                if in_n:
+                    r, g, b = 255, 255, 255
+                else:
+                    r, g, b = 18, 6, 10
+            row.extend((r, g, b, a))
+        rows.append(bytes(row))
+    raw = b"".join(rows)
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
+
+
+@app.route("/apple-touch-icon.png")
+@app.route("/apple-touch-icon-precomposed.png")
+@app.route("/favicon.png")
+@app.route("/favicon.ico")
+def serve_site_icon():
+    static_dir = Path(__file__).parent / "static"
+    for candidate in ("logo.png", "logo.jpg", "logo.jpeg", "logo.webp"):
+        if (static_dir / candidate).exists():
+            resp = send_from_directory(static_dir, candidate)
+            resp.headers["Cache-Control"] = "public, max-age=300"
+            return resp
+    return Response(_make_nit_tools_icon_png(), mimetype="image/png", headers={"Cache-Control": "public, max-age=300"})
+
+
+@app.route("/manifest.json")
+def web_manifest():
+    return jsonify({
+        "name": "NIT TOOLS",
+        "short_name": "NIT TOOLS",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#070305",
+        "theme_color": "#ff1e38",
+        "icons": [
+            {
+                "src": "/apple-touch-icon.png?v=2",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable",
+            }
+        ],
+    })
 
 
 @app.route("/")

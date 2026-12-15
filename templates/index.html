@@ -948,12 +948,15 @@
       overlay.classList.remove('hidden');
 
       if (v.thumbnail) {
+        img.onerror = () => { img.classList.add('hidden'); art.classList.remove('hidden'); };
         img.src = v.thumbnail;
         img.classList.remove('hidden');
         art.classList.add('hidden');
+        vid.poster = v.thumbnail;
       } else {
         img.classList.add('hidden');
         art.classList.remove('hidden');
+        vid.removeAttribute('poster');
       }
       renderQualities();
     }

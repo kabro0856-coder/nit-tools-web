@@ -4,7 +4,9 @@ import sqlite3
 import time
 import uuid
 from pathlib import Path
-from flask import Flask, render_template, request, jsonify, send_file, after_this_request
+import urllib.request
+import urllib.parse
+from flask import Flask, render_template, request, jsonify, send_file, after_this_request, Response
 import yt_dlp
 
 app = Flask(__name__)
@@ -85,6 +87,27 @@ def format_duration(seconds) -> str:
 @app.route("/health")
 def health():
     return jsonify({"status": "ok"}), 200
+
+
+@app.route("/api/thumb")
+def proxy_thumb():
+    url = (request.args.get("url") or "").strip()
+    if not url or not url.startswith(("http://", "https://")):
+        return "", 400
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+                "Referer": "https://www.tiktok.com/",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = resp.read()
+            ctype = resp.headers.get("Content-Type", "image/jpeg")
+        return Response(data, mimetype=ctype, headers={"Cache-Control": "public, max-age=3600"})
+    except Exception:
+        return "", 404
 
 
 @app.route("/")
@@ -200,19 +223,21 @@ def analyze():
             "badge": "AUDIO",
         })
 
-        preview_url = ""
-        for f in reversed(formats):
-            if f.get("ext") == "mp4" and f.get("vcodec") != "none" and f.get("acodec") != "none" and f.get("url"):
-                preview_url = f["url"]
-                break
+        raw_thumb = info.get("thumbnail") or ""
+        if not raw_thumb and info.get("thumbnails"):
+            for th in reversed(info["thumbnails"]):
+                if th.get("url"):
+                    raw_thumb = th["url"]
+                    break
+        proxied_thumb = f"/api/thumb?url={urllib.parse.quote(raw_thumb, safe='')}" if raw_thumb else ""
 
         return jsonify({
             "platform": detect_platform(url),
             "title": info.get("title") or "Untitled Video",
             "author": info.get("uploader") or info.get("channel") or "Unknown",
             "duration": format_duration(info.get("duration")),
-            "thumbnail": info.get("thumbnail") or "",
-            "preview_url": preview_url,
+            "thumbnail": proxied_thumb,
+            "preview_url": "",
             "qualities": qualities,
         })
     except Exception as e:
@@ -241,6 +266,13 @@ def download():
                 "preferredquality": "320",
             }],
         })
+    elif inline_mode:
+        ydl_opts = get_yt_opts({
+            "format": "best[ext=mp4][vcodec^=avc1][height<=720]/bestvideo[vcodec^=avc1][height<=720]+bestaudio/best[ext=mp4][height<=720]/best[height<=720]/best",
+            "merge_output_format": "mp4",
+            "outtmpl": out_tmpl,
+            "noplaylist": True,
+        })
     else:
         height = re.sub(r"\D", "", quality) or "1080"
         ydl_opts = get_yt_opts({
@@ -268,7 +300,7 @@ def download():
                 pass
             return response
 
-        return send_file(filename, as_attachment=not inline_mode)
+        return send_file(filename, as_attachment=not inline_mode, conditional=True)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 

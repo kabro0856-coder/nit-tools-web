@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NIT TOOLS — Downloader • AI Studio • Chinese-to-Khmer Dubbing</title>
+  <title>NIT TOOLS — Video Downloader (YouTube • TikTok • Facebook)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,9 +61,14 @@
       pointer-events: none;
     }
 
-    @keyframes spinBorder {
+    @keyframes spinCW {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
+    }
+
+    @keyframes spinCCW {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
     }
 
     .neon-border-box {
@@ -79,7 +84,7 @@
       position: absolute;
       inset: -120%;
       background: conic-gradient(from 0deg, transparent 240deg, #ff1e38 295deg, #ff8a96 325deg, #ff1e38 355deg, transparent 360deg);
-      animation: spinBorder 4.5s linear infinite;
+      animation: spinCW 4.5s linear infinite;
       z-index: 0;
     }
 
@@ -91,6 +96,63 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
+
+    /* Opposing Counter-Rotating Running Lights for Completion Card */
+    .opposing-lights-box {
+      position: relative;
+      border-radius: 1.15rem;
+      padding: 2.5px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(255, 30, 56, 0.45);
+    }
+
+    .opposing-lights-box::before {
+      content: "";
+      position: absolute;
+      inset: -140%;
+      background: conic-gradient(from 0deg, transparent 0deg, #ff1e38 60deg, #ff9900 110deg, transparent 150deg, transparent 360deg);
+      animation: spinCW 2.2s linear infinite;
+      z-index: 0;
+    }
+
+    .opposing-lights-box::after {
+      content: "";
+      position: absolute;
+      inset: -140%;
+      background: conic-gradient(from 180deg, transparent 0deg, #10b981 60deg, #38bdf8 110deg, transparent 150deg, transparent 360deg);
+      animation: spinCCW 2.2s linear infinite;
+      z-index: 0;
+    }
+
+    .opposing-lights-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: calc(1.15rem - 2.5px);
+      background: rgba(12, 6, 9, 0.96);
+      backdrop-filter: blur(16px);
+    }
+
+    /* Smart-style Bunny Splash Animations */
+    @keyframes bunnyJump {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      30% { transform: translateY(-22px) scaleY(1.04); }
+      55% { transform: translateY(0) scaleY(0.95); }
+      75% { transform: translateY(-10px) scaleY(1.02); }
+    }
+
+    @keyframes waveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-28deg); }
+    }
+
+    @keyframes waveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(28deg); }
+    }
+
+    .bunny-jump { animation: bunnyJump 1.25s ease-in-out infinite; transform-origin: bottom center; }
+    .arm-left { animation: waveLeft 0.55s ease-in-out infinite; transform-origin: 62px 108px; }
+    .arm-right { animation: waveRight 0.55s ease-in-out infinite; transform-origin: 118px 108px; }
 
     .feature-card {
       position: relative;
@@ -179,21 +241,73 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .toast-item { animation: toastIn 0.25s ease forwards; }
-
-    pre.code-block {
-      background: #0b0b0f;
-      border: 1px solid rgba(255, 30, 56, 0.3);
-      border-radius: 0.75rem;
-      padding: 0.75rem;
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #f8fafc;
-      margin-top: 6px;
-    }
   </style>
 </head>
 <body class="antialiased selection:bg-red-600 selection:text-white">
+
+  <!-- Smart-Style NIT TOOLS Bunny Splash Screen -->
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-between py-12 px-6 bg-gradient-to-b from-emerald-50 via-white to-rose-50 text-slate-900 transition-opacity duration-500 cursor-pointer">
+    <!-- Top Logo + NIT TOOLS -->
+    <div class="flex flex-col items-center gap-3 mt-4">
+      <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-600 via-rose-700 to-black border-2 border-red-400/70 flex items-center justify-center overflow-hidden shadow-2xl shadow-red-500/30">
+        <img src="/static/logo.png" alt="NIT TOOLS" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <svg style="display:none" class="w-11 h-11 text-white" viewBox="0 0 32 32" fill="none">
+          <path d="M16 2L28 8V17C28 23.5 22.8 28.6 16 30C9.2 28.6 4 23.5 4 17V8L16 2Z" fill="rgba(255,255,255,0.12)" stroke="white" stroke-width="1.8"/>
+          <path d="M17.5 7L10 17H15.5L14 25L22 14.5H16.5L17.5 7Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="text-center">
+        <h2 class="text-2xl font-black tracking-wider text-slate-900">NIT <span class="text-red-600">TOOLS</span></h2>
+        <p class="text-xs font-semibold text-slate-500">Video Downloader • Fast &amp; Clear</p>
+      </div>
+    </div>
+
+    <!-- Cute Jumping & Waving Bunny Mascot -->
+    <div class="flex flex-col items-center">
+      <div class="mb-2 px-4 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold shadow-lg animate-bounce">
+        សួស្តី! 👋 Hello!
+      </div>
+      <svg class="w-48 h-48 bunny-jump drop-shadow-xl" viewBox="0 0 180 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Ear -->
+        <ellipse cx="70" cy="40" rx="14" ry="34" transform="rotate(-8 70 40)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        <ellipse cx="70" cy="42" rx="7" ry="22" transform="rotate(-8 70 42)" fill="#ff1e38"/>
+        <!-- Right Ear -->
+        <ellipse cx="110" cy="40" rx="14" ry="34" transform="rotate(8 110 40)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        <ellipse cx="110" cy="42" rx="7" ry="22" transform="rotate(8 110 42)" fill="#ff1e38"/>
+        <!-- Left Arm Waving -->
+        <g class="arm-left">
+          <ellipse cx="44" cy="100" rx="20" ry="11" transform="rotate(-35 44 100)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        </g>
+        <!-- Right Arm Waving -->
+        <g class="arm-right">
+          <ellipse cx="136" cy="100" rx="20" ry="11" transform="rotate(35 136 100)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        </g>
+        <!-- Body -->
+        <rect x="56" y="102" width="68" height="62" rx="30" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        <!-- Chest NIT TOOLS Badge -->
+        <rect x="66" y="122" width="48" height="18" rx="6" fill="#ff1e38"/>
+        <text x="90" y="134" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">NIT TOOLS</text>
+        <!-- Legs -->
+        <rect x="64" y="156" width="18" height="22" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        <rect x="98" y="156" width="18" height="22" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        <!-- Head -->
+        <ellipse cx="90" cy="84" rx="40" ry="33" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        <!-- Cheeks -->
+        <ellipse cx="64" cy="92" rx="7" ry="4.5" fill="#fda4af"/>
+        <ellipse cx="116" cy="92" rx="7" ry="4.5" fill="#fda4af"/>
+        <!-- Eyes -->
+        <circle cx="74" cy="82" r="5" fill="#0f172a"/>
+        <circle cx="72.5" cy="80.5" r="1.8" fill="#ffffff"/>
+        <circle cx="106" cy="82" r="5" fill="#0f172a"/>
+        <circle cx="104.5" cy="80.5" r="1.8" fill="#ffffff"/>
+        <!-- Nose & Smile -->
+        <path d="M87 88 Q90 91 93 88" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M83 93 Q90 99 97 93" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+
+    <p class="text-xs font-semibold text-slate-400 animate-pulse">កំពុងចូលទៅកាន់ NIT TOOLS... (ចុចដើម្បីចូលភ្លាម)</p>
+  </div>
 
   <canvas id="lightning-canvas"></canvas>
   <div class="bg-vignette"></div>
@@ -214,29 +328,24 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="text-base sm:text-xl font-extrabold tracking-wider text-theme-title text-white">NIT <span class="text-red-500">TOOLS</span></span>
-              <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="headerOnlineCount">1 Online</span> • <span id="headerTotalVisits">0 Visits</span>
               </span>
             </div>
-            <p class="text-[11px] text-theme-muted text-zinc-400 leading-none hidden sm:block" data-i18n="tagline">កម្មវិធីទាញយកវីដេអូ & AI Dubbing</p>
+            <p class="text-[11px] text-theme-muted text-zinc-400 leading-none hidden sm:block" data-i18n="tagline">កម្មវិធីទាញយកវីដេអូល្បឿនលឿន</p>
           </div>
         </a>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button id="stormToggleBtn" type="button" class="nav-chip flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-950/50 border border-red-500/30 text-red-200">
             <i data-lucide="zap" class="w-3.5 h-3.5 text-red-400"></i>
-            <span id="stormLabel" class="hidden lg:inline">រន្ទះ</span>
+            <span id="stormLabel" class="hidden sm:inline">រន្ទះ</span>
           </button>
 
           <button id="themeToggleBtn" type="button" class="nav-chip flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-zinc-200">
             <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span id="themeLabel" class="hidden md:inline">ភ្លឺ</span>
-          </button>
-
-          <button id="aiChatToggleBtn" type="button" class="btn-red-lightning flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white">
-            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
-            <span>AI Chat</span>
+            <span id="themeLabel" class="hidden sm:inline">ភ្លឺ</span>
           </button>
 
           <button id="langToggleBtn" type="button" class="nav-chip px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/5 border border-white/10 text-zinc-200">
@@ -246,259 +355,131 @@
       </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-8">
+    <!-- Main Content -->
+    <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-8 sm:py-10 space-y-8">
 
-      <!-- Mode Switcher Tabs -->
-      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-        <button id="tabDownloaderBtn" type="button" class="platform-pill active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
-          <i data-lucide="download-cloud" class="w-4 h-4"></i>
-          <span data-i18n="tabDownloader">ទាញយកវីដេអូ</span>
-        </button>
-        <button id="tabDubbingBtn" type="button" class="platform-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 text-zinc-300">
-          <i data-lucide="clapperboard" class="w-4 h-4 text-red-400"></i>
-          <span data-i18n="tabDubbing">បកប្រែរឿងចិន -> ខ្មែរ (AI Dubbing)</span>
-        </button>
-      </div>
+      <section class="text-center space-y-3 max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-500/15 border border-red-500/35 text-red-400 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+          <span data-i18n="badge">គាំទ្រ YouTube • TikTok (គ្មាន Logo) • Facebook Reels/HD</span>
+        </div>
 
-      <!-- ========================================== -->
-      <!-- VIEW 1: VIDEO & PROFILE DOWNLOADER         -->
-      <!-- ========================================== -->
-      <div id="downloaderView" class="space-y-8">
-        <section class="text-center space-y-3 max-w-3xl mx-auto">
-          <h1 class="text-2xl sm:text-4xl font-extrabold text-theme-title text-white leading-tight">
-            <span data-i18n="heroTitle1">ទាញយកវីដេអូច្បាស់ត្រជាក់ភ្នែកជាមួយ</span>
-            <span class="text-red-500"> NIT TOOLS</span>
-          </h1>
-          <p class="text-xs sm:text-sm text-theme-body text-zinc-300" data-i18n="heroSubtitle">
-            បិទភ្ជាប់តំណភ្ជាប់វីដេអូពី Facebook, TikTok ឬ YouTube ដើម្បីជ្រើសរើសកម្រិតច្បាស់តាមចិត្តចាប់ពី 360p រហូតដល់ 4K Ultra HD ឬបំប្លែងជា MP3។
-          </p>
-        </section>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-theme-title text-white leading-tight">
+          <span data-i18n="heroTitle1">ទាញយកវីដេអូច្បាស់ត្រជាក់ភ្នែកជាមួយ</span>
+          <span class="text-red-500"> NIT TOOLS</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-theme-body text-zinc-300" data-i18n="heroSubtitle">
+          បិទភ្ជាប់តំណភ្ជាប់វីដេអូពី Facebook, TikTok ឬ YouTube ដើម្បីជ្រើសរើសកម្រិតច្បាស់តាមចិត្តចាប់ពី 360p រហូតដល់ 4K Ultra HD ឬបំប្លែងជា MP3។
+        </p>
+      </section>
 
-        <!-- Search / Input Card -->
-        <section class="max-w-4xl mx-auto">
-          <div class="neon-border-box shadow-2xl shadow-red-950/35">
-            <div class="neon-border-inner p-4 sm:p-6 space-y-4">
+      <!-- URL Input Card -->
+      <section class="max-w-4xl mx-auto">
+        <div class="neon-border-box shadow-2xl shadow-red-950/35">
+          <div class="neon-border-inner p-4 sm:p-6 space-y-4">
 
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2" id="platformPills">
-                  <button type="button" data-platform="auto" class="platform-pill active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    <span>ស្វ័យប្រវត្តិ</span>
-                  </button>
-                  <button type="button" data-platform="youtube" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
-                    <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i>
-                    <span>YouTube</span>
-                  </button>
-                  <button type="button" data-platform="tiktok" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
-                    <i data-lucide="music-2" class="w-4 h-4 text-rose-400"></i>
-                    <span>TikTok</span>
-                  </button>
-                  <button type="button" data-platform="facebook" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
-                    <i data-lucide="facebook" class="w-4 h-4 text-blue-400"></i>
-                    <span>Facebook</span>
-                  </button>
-                </div>
-                <span id="detectedBadge" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30"></span>
-              </div>
-
-              <form id="analyzeForm" class="flex flex-col sm:flex-row gap-3">
-                <div class="relative flex-1">
-                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <i data-lucide="link-2" class="w-5 h-5 text-red-400"></i>
-                  </div>
-                  <input id="videoUrlInput" type="url" autocomplete="off" placeholder="បិទភ្ជាប់តំណភ្ជាប់ (URL) ពី YouTube, TikTok ឬ Facebook នៅទីនេះ..." class="url-input-box w-full pl-11 pr-24 py-3.5 rounded-xl bg-black/70 border border-red-500/30 focus:border-red-500 outline-none text-sm text-white placeholder-zinc-500" />
-                  <div class="absolute inset-y-0 right-1.5 flex items-center gap-1">
-                    <button id="clearUrlBtn" type="button" class="hidden p-1.5 rounded-lg text-zinc-400 hover:text-red-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-                    <button id="pasteBtn" type="button" class="nav-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 border border-white/10 text-zinc-200"><span data-i18n="paste">បិទភ្ជាប់</span></button>
-                  </div>
-                </div>
-                <button id="analyzeBtn" type="submit" class="btn-red-lightning px-6 py-3.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 shrink-0">
-                  <i data-lucide="search" class="w-4 h-4"></i>
-                  <span data-i18n="analyzeBtn">វិភាគ</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2" id="platformPills">
+                <button type="button" data-platform="auto" class="platform-pill active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span data-i18n="platAuto">ស្វ័យប្រវត្តិ</span>
                 </button>
-              </form>
-            </div>
-          </div>
-        </section>
-
-        <!-- Single Video Result + Clickable Thumbnail Video Player -->
-        <section id="resultSection" class="hidden max-w-4xl mx-auto">
-          <div class="neon-border-box">
-            <div class="neon-border-inner p-4 sm:p-6 space-y-5">
-              <div class="flex flex-col md:flex-row gap-5 items-start">
-                <!-- Clickable Thumbnail -> Inline Video Preview Player -->
-                <div id="previewBox" class="relative w-full md:w-80 aspect-video rounded-xl overflow-hidden border border-red-500/35 bg-black shrink-0 cursor-pointer group">
-                  <img id="videoThumbImg" src="" alt="Thumbnail" referrerpolicy="no-referrer" class="hidden w-full h-full object-cover" />
-                  <div id="thumbArt" class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-red-950 via-zinc-950 to-black">
-                    <i data-lucide="play-circle" class="w-12 h-12 text-red-500 mb-1"></i>
-                    <span id="thumbPlatformLabel" class="text-xs font-bold uppercase text-red-300">VIDEO PREVIEW</span>
-                  </div>
-                  <div id="thumbPlayOverlay" class="absolute inset-0 bg-black/35 flex flex-col items-center justify-center opacity-90 group-hover:bg-black/50 transition-all">
-                    <div class="w-12 h-12 rounded-full bg-red-600/90 flex items-center justify-center text-white shadow-xl group-hover:scale-110 transition-transform">
-                      <i data-lucide="play" class="w-6 h-6 ml-0.5"></i>
-                    </div>
-                    <span class="mt-1.5 px-2 py-0.5 rounded bg-black/75 text-[10px] font-bold text-white" data-i18n="tapToWatch">ចុចដើម្បីមើលមុនដោន</span>
-                  </div>
-                  <video id="inlinePreviewVideo" controls playsinline class="hidden w-full h-full bg-black"></video>
-                  <span id="videoDuration" class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-white text-xs font-bold">00:00</span>
-                </div>
-
-                <div class="flex-1 space-y-2.5">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span id="resultPlatformTag" class="px-2.5 py-1 rounded-md text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/35">Video</span>
-                    <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" data-i18n="readyTag">រួចរាល់សម្រាប់ទាញយក</span>
-                  </div>
-                  <h2 id="videoTitle" class="text-base sm:text-lg font-bold text-theme-title text-white leading-snug">Video Title</h2>
-                  <p id="videoAuthor" class="text-xs text-theme-muted text-zinc-400 flex items-center gap-1.5">
-                    <i data-lucide="user" class="w-3.5 h-3.5 text-red-400"></i>
-                    <span>Author</span>
-                  </p>
-                </div>
-              </div>
-
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-bold text-theme-body text-zinc-200" data-i18n="selectQuality">ជ្រើសរើសកម្រិតច្បាស់ (Quality):</h3>
-                  <span id="selectedQualitySummary" class="text-xs font-semibold text-red-400">1080p • MP4</span>
-                </div>
-                <div id="qualityGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-              </div>
-
-              <!-- Download Buttons: Save to Photos (Phone) & Standard Download -->
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-red-500/15">
-                <button id="savePhotosBtn" type="button" class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition-all">
-                  <i data-lucide="smartphone" class="w-4 h-4"></i>
-                  <span data-i18n="savePhotos">រក្សាទុកចូលរូបភាព (Phone Photos)</span>
+                <button type="button" data-platform="youtube" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i>
+                  <span>YouTube</span>
                 </button>
-                <button id="startDownloadBtn" type="button" class="btn-red-lightning px-6 py-3 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-2">
-                  <i data-lucide="download" class="w-4 h-4"></i>
-                  <span data-i18n="downloadNow">ទាញយកឯកសារ (File)</span>
+                <button type="button" data-platform="tiktok" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="music-2" class="w-4 h-4 text-rose-400"></i>
+                  <span>TikTok</span>
+                </button>
+                <button type="button" data-platform="facebook" class="platform-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-zinc-300">
+                  <i data-lucide="facebook" class="w-4 h-4 text-blue-400"></i>
+                  <span>Facebook</span>
                 </button>
               </div>
-              <p id="dlStatusMsg" class="hidden text-xs text-center font-semibold text-amber-400"></p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- ========================================== -->
-      <!-- VIEW 2: CHINESE -> KHMER AI DUBBING STUDIO -->
-      <!-- ========================================== -->
-      <div id="dubbingView" class="hidden space-y-4">
-        <div class="neon-border-box">
-          <div class="neon-border-inner p-3 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-500/20 pb-3">
-              <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-theme-title text-white flex items-center gap-2">
-                  <i data-lucide="clapperboard" class="w-5 h-5 text-red-500"></i>
-                  <span>NIT AI Dubbing Studio (ចិន -> ខ្មែរ)</span>
-                </h2>
-                <p class="text-xs text-theme-muted text-zinc-400">Upload វីដេអូរឿងចិន -> បកប្រែជាខ្មែរ -> បង្កើតសំឡេងប្រុស/ស្រី -> Export វីដេអូនិយាយខ្មែរ</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="cursor-pointer nav-chip px-3 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-red-500/20 border border-red-500/30 text-white flex items-center gap-1.5">
-                  <i data-lucide="upload" class="w-3.5 h-3.5 text-red-400"></i>
-                  <span>Upload វីដេអូ</span>
-                  <input id="dubVideoInput" type="file" accept="video/*" class="hidden" />
-                </label>
-                <button id="dubTranslateBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5">
-                  <i data-lucide="languages" class="w-3.5 h-3.5"></i>
-                  <span>Translate (បកប្រែ)</span>
-                </button>
-                <button id="dubGenAudioBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5">
-                  <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-                  <span>Generate Audio</span>
-                </button>
-                <button id="dubExportBtn" type="button" class="btn-red-lightning px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5">
-                  <i data-lucide="film" class="w-3.5 h-3.5"></i>
-                  <span>Export Video</span>
-                </button>
-              </div>
+              <span id="detectedBadge" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30"></span>
             </div>
 
-            <!-- Studio Split Layout: Left Video Preview + Right Subtitle Table -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <!-- Left Video Preview -->
-              <div class="lg:col-span-4 space-y-3">
-                <div class="aspect-[9/14] max-h-[380px] w-full rounded-xl bg-black border border-red-500/30 overflow-hidden flex items-center justify-center relative">
-                  <video id="dubVideoPlayer" controls playsinline class="hidden w-full h-full object-contain"></video>
-                  <div id="dubEmptyState" class="text-center p-4 space-y-2 text-zinc-400">
-                    <i data-lucide="video" class="w-10 h-10 mx-auto text-red-500/70"></i>
-                    <p class="text-xs">សូមចុច Upload វីដេអូរឿងចិន (ល្អបំផុតក្រោម ៣ នាទី)</p>
-                  </div>
-                  <div id="dubLiveSubOverlay" class="hidden absolute bottom-8 left-3 right-3 text-center pointer-events-none">
-                    <span class="inline-block px-3 py-1 rounded-lg bg-amber-400/95 text-black font-bold text-xs shadow-lg"></span>
-                  </div>
+            <form id="analyzeForm" class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                  <i data-lucide="link-2" class="w-5 h-5 text-red-400"></i>
                 </div>
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <label class="flex items-center gap-2 text-theme-body text-zinc-300">
-                    <span>BGM Vol:</span>
-                    <input id="dubBgmVol" type="range" min="0" max="1" step="0.05" value="0.25" class="accent-red-500 w-24" />
-                  </label>
-                  <label class="flex items-center gap-1.5 text-theme-body text-zinc-300">
-                    <input id="dubBurnSubs" type="checkbox" checked class="accent-red-500" />
-                    <span>ដាក់អក្សរខ្មែរលើវីដេអូ</span>
-                  </label>
+                <input id="videoUrlInput" type="url" autocomplete="off" placeholder="បិទភ្ជាប់តំណភ្ជាប់ (URL) ពី YouTube, TikTok ឬ Facebook នៅទីនេះ..." class="url-input-box w-full pl-11 pr-24 py-3.5 rounded-xl bg-black/70 border border-red-500/30 focus:border-red-500 outline-none text-sm text-white placeholder-zinc-500" />
+                <div class="absolute inset-y-0 right-1.5 flex items-center gap-1">
+                  <button id="clearUrlBtn" type="button" class="hidden p-1.5 rounded-lg text-zinc-400 hover:text-red-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                  <button id="pasteBtn" type="button" class="nav-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 border border-white/10 text-zinc-200"><span data-i18n="paste">បិទភ្ជាប់</span></button>
                 </div>
               </div>
-
-              <!-- Right Subtitle Data Table -->
-              <div class="lg:col-span-8 flex flex-col space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-red-400">Subtitle Data (ចុចដើម្បីកែប្រែអក្សរ ឬ ជ្រើសរើសសំឡេង Male/Female)</span>
-                  <div class="flex items-center gap-1.5">
-                    <button id="dubAddRowBtn" type="button" class="nav-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/10 border border-white/10">+ Add Text</button>
-                    <button id="dubExportSrtBtn" type="button" class="nav-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/10 border border-white/10">Export SRT</button>
-                  </div>
-                </div>
-
-                <div class="flex-1 border border-red-500/25 rounded-xl overflow-auto max-h-[360px] bg-black/40">
-                  <table class="w-full text-left text-xs">
-                    <thead class="bg-red-950/60 text-red-200 sticky top-0">
-                      <tr>
-                        <th class="p-2 w-20">START</th>
-                        <th class="p-2 w-20">END</th>
-                        <th class="p-2">KHMER TEXT (EDITABLE)</th>
-                        <th class="p-2 w-24">VOICE</th>
-                        <th class="p-2 w-20">STATUS</th>
-                        <th class="p-2 w-10"></th>
-                      </tr>
-                    </thead>
-                    <tbody id="dubTableBody" class="divide-y divide-white/10">
-                      <tr>
-                        <td colspan="6" class="p-6 text-center text-zinc-500">មិនទាន់មានទិន្នន័យទេ។ សូម Upload វីដេអូ រួចចុច Translate!</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <!-- Visual Timeline Track Bar -->
-                <div class="p-2.5 rounded-xl border border-red-500/25 bg-black/50 space-y-1.5">
-                  <div class="flex items-center gap-2 text-[10px] font-bold">
-                    <span class="w-10 text-zinc-400">TEXT</span>
-                    <div id="timelineTextTrack" class="flex-1 h-4 rounded bg-zinc-900 overflow-hidden flex gap-0.5 p-0.5"></div>
-                  </div>
-                  <div class="flex items-center gap-2 text-[10px] font-bold">
-                    <span class="w-10 text-zinc-400">AUDIO</span>
-                    <div id="timelineAudioTrack" class="flex-1 h-4 rounded bg-zinc-900 overflow-hidden flex gap-0.5 p-0.5"></div>
-                  </div>
-                  <div class="flex items-center gap-2 text-[10px] font-bold">
-                    <span class="w-10 text-zinc-400">BGM</span>
-                    <div class="flex-1 h-4 rounded bg-amber-500/25 border border-amber-500/40 flex items-center px-2 text-amber-300">Original Background Audio</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <p id="dubStatusText" class="text-xs text-amber-400 font-semibold"></p>
+              <button id="analyzeBtn" type="submit" class="btn-red-lightning px-6 py-3.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span data-i18n="downloadBtnLabel">ទាញយក</span>
+              </button>
+            </form>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- ========================================== -->
-      <!-- PUBLIC COMMENTS & VISITOR STATS SECTION    -->
-      <!-- ========================================== -->
-      <section class="max-w-4xl mx-auto space-y-4 pt-4">
+      <!-- Result + Clickable Thumbnail Video Preview -->
+      <section id="resultSection" class="hidden max-w-4xl mx-auto">
+        <div class="neon-border-box">
+          <div class="neon-border-inner p-4 sm:p-6 space-y-5">
+            <div class="flex flex-col md:flex-row gap-5 items-start">
+              <div id="previewBox" class="relative w-full md:w-80 aspect-video rounded-xl overflow-hidden border border-red-500/35 bg-black shrink-0 cursor-pointer group">
+                <img id="videoThumbImg" src="" alt="Thumbnail" referrerpolicy="no-referrer" class="hidden w-full h-full object-cover" />
+                <div id="thumbArt" class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-red-950 via-zinc-950 to-black">
+                  <i data-lucide="play-circle" class="w-12 h-12 text-red-500 mb-1"></i>
+                  <span id="thumbPlatformLabel" class="text-xs font-bold uppercase text-red-300">VIDEO PREVIEW</span>
+                </div>
+                <div id="thumbPlayOverlay" class="absolute inset-0 bg-black/35 flex flex-col items-center justify-center opacity-90 group-hover:bg-black/50 transition-all">
+                  <div class="w-12 h-12 rounded-full bg-red-600/90 flex items-center justify-center text-white shadow-xl group-hover:scale-110 transition-transform">
+                    <i data-lucide="play" class="w-6 h-6 ml-0.5"></i>
+                  </div>
+                  <span class="mt-1.5 px-2 py-0.5 rounded bg-black/75 text-[10px] font-bold text-white" data-i18n="tapToWatch">ចុចដើម្បីមើលមុនដោន</span>
+                </div>
+                <video id="inlinePreviewVideo" controls playsinline class="hidden w-full h-full bg-black"></video>
+                <span id="videoDuration" class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-white text-xs font-bold">00:00</span>
+              </div>
+
+              <div class="flex-1 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="resultPlatformTag" class="px-2.5 py-1 rounded-md text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/35">Video</span>
+                  <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" data-i18n="readyTag">រួចរាល់សម្រាប់ទាញយក</span>
+                </div>
+                <h2 id="videoTitle" class="text-base sm:text-lg font-bold text-theme-title text-white leading-snug">Video Title</h2>
+                <p id="videoAuthor" class="text-xs text-theme-muted text-zinc-400 flex items-center gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-red-400"></i>
+                  <span>Author</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-theme-body text-zinc-200" data-i18n="selectQuality">ជ្រើសរើសកម្រិតច្បាស់ (Quality):</h3>
+                <span id="selectedQualitySummary" class="text-xs font-semibold text-red-400">1080p • MP4</span>
+              </div>
+              <div id="qualityGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Save to Photos (Phone) & File Download -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-red-500/15">
+              <button id="savePhotosBtn" type="button" class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition-all">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                <span id="savePhotosLabel" data-i18n="savePhotos">រក្សាទុកចូលរូបភាព (Phone Photos)</span>
+              </button>
+              <button id="startDownloadBtn" type="button" class="btn-red-lightning px-6 py-3 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span data-i18n="downloadNow">ទាញយកឯកសារ (File)</span>
+              </button>
+            </div>
+            <p id="dlStatusMsg" class="hidden text-xs text-center font-semibold text-amber-400"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Public Comments & Visitor Stats -->
+      <section class="max-w-4xl mx-auto space-y-4 pt-2">
         <div class="neon-border-box">
           <div class="neon-border-inner p-4 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -530,53 +511,46 @@
     </main>
 
     <footer class="footer-bar border-t border-red-500/20 bg-black/60 py-4 px-4 text-center text-xs text-theme-muted text-zinc-400">
-      © 2026 <strong class="text-red-500">NIT TOOLS</strong> — Downloader • General AI • Khmer Dubbing Studio
+      © 2026 <strong class="text-red-500">NIT TOOLS</strong> — YouTube • TikTok • Facebook Video Downloader
     </footer>
   </div>
 
-  <!-- General AI Chat Modal -->
-  <div id="aiChatModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-4">
-    <div class="neon-border-box w-full max-w-2xl shadow-2xl">
-      <div class="neon-border-inner flex flex-col h-[84vh] sm:h-[600px] overflow-hidden">
-        <div class="px-4 py-3 border-b border-red-500/25 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400">
-              <i data-lucide="bot" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <h3 class="text-sm font-bold text-theme-title text-white">NIT AI — Code, Websites & General Q&A</h3>
-              <p class="text-[11px] text-emerald-400 leading-none">អាចសរសេរកូដ HTML, Python, បង្កើតវេបសាយ និងឆ្លើយសំណួរទូទៅ</p>
-            </div>
+  <!-- Opposing Running Border Lights Completion Banner -->
+  <div id="successBannerWrap" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50">
+    <div class="opposing-lights-box">
+      <div class="opposing-lights-inner p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
           </div>
-          <button id="closeAiChatBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-red-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-
-        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
-          <div class="flex gap-2.5 items-start">
-            <div class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0"><i data-lucide="zap" class="w-3.5 h-3.5"></i></div>
-            <div class="px-3.5 py-2.5 rounded-2xl rounded-tl-none bg-red-500/15 border border-red-500/25 text-theme-body text-zinc-100 max-w-[88%]">
-              សួស្តី! ខ្ញុំជា NIT AI។ អ្នកអាចប្រើខ្ញុំសរសេរកូដ HTML, CSS, JavaScript, Python បង្កើតវេបសាយ ឬសួរសំណួរទូទៅបានគ្រប់យ៉ាង!
-            </div>
+          <div>
+            <h4 class="text-sm font-extrabold text-white" data-i18n="dlDoneTitle">ទាញយកបានជោគជ័យ! 🎉</h4>
+            <p id="successBannerDesc" class="text-xs text-zinc-300">វីដេអូត្រូវបានរក្សាទុករួចរាល់។</p>
           </div>
         </div>
-
-        <form id="aiChatForm" class="p-3 border-t border-red-500/20 flex gap-2">
-          <input id="aiChatInput" type="text" autocomplete="off" placeholder="សួរសំណួរទូទៅ ឬបញ្ជាឱ្យសរសេរកូដ HTML / Python..." class="url-input-box flex-1 px-3.5 py-2.5 rounded-xl bg-black/70 border border-red-500/30 outline-none text-xs sm:text-sm text-white" />
-          <button type="submit" class="btn-red-lightning px-4 py-2.5 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 shrink-0">
-            <i data-lucide="send" class="w-3.5 h-3.5"></i>
-          </button>
-        </form>
+        <button id="closeSuccessBanner" type="button" class="text-zinc-400 hover:text-white p-1">✕</button>
       </div>
     </div>
   </div>
 
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <script>
+    // 0. SMART-STYLE BUNNY SPLASH SCREEN
+    const splash = document.getElementById('splashScreen');
+    function hideSplash() {
+      if (!splash || splash.dataset.hidden) return;
+      splash.dataset.hidden = '1';
+      splash.style.opacity = '0';
+      setTimeout(() => splash.remove(), 500);
+    }
+    splash.addEventListener('click', hideSplash);
+    setTimeout(hideSplash, 2300);
+
     // 1. RED LIGHTNING BACKGROUND
     const canvas = document.getElementById('lightning-canvas');
     const ctx = canvas.getContext('2d');
-    let width = 0, height = 0, bolts = [], particles = [], flashAlpha = 0, stormMode = 'normal', animFrameId = null;
+    let width = 0, height = 0, bolts = [], particles = [], flashAlpha = 0, stormMode = 'normal';
 
     function resizeCanvas() {
       width = canvas.width = window.innerWidth;
@@ -585,13 +559,9 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    function initParticles() {
-      particles = [];
-      for (let i = 0; i < 36; i++) {
-        particles.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * 0.4, vy: -0.2 - Math.random() * 0.5, r: 1 + Math.random() * 2, alpha: 0.25 + Math.random() * 0.5 });
-      }
+    for (let i = 0; i < 36; i++) {
+      particles.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * 0.4, vy: -0.2 - Math.random() * 0.5, r: 1 + Math.random() * 2, alpha: 0.25 + Math.random() * 0.5 });
     }
-    initParticles();
 
     function createBolt(startX, startY, endY, maxOffset, depth = 0) {
       const segments = [];
@@ -641,13 +611,13 @@
         b.life -= b.decay;
         if (b.life <= 0) bolts.splice(i, 1);
       }
-      animFrameId = requestAnimationFrame(renderBackground);
+      requestAnimationFrame(renderBackground);
     }
-    animFrameId = requestAnimationFrame(renderBackground);
+    requestAnimationFrame(renderBackground);
 
-    // 2. STATE, THEME & TOAST
+    // 2. STATE, THEME, TOAST & OPPOSING-LIGHT COMPLETION BANNER
     let lang = 'km', isLight = false;
-    const state = { dlMode: 'single', currentVideo: null, selectedQualityId: '1080p', profileVideos: [], chatHistory: [] };
+    const state = { currentVideo: null, selectedQualityId: '1080p', readyShareFile: null, readyShareKey: '' };
 
     try {
       if (localStorage.getItem('nit_tools_theme') === 'light') {
@@ -663,6 +633,17 @@
       box.appendChild(el);
       setTimeout(() => el.remove(), 3200);
     }
+
+    let bannerTimer = null;
+    function showSuccessBanner(desc) {
+      const wrap = document.getElementById('successBannerWrap');
+      document.getElementById('successBannerDesc').textContent = desc;
+      wrap.classList.remove('hidden');
+      spawnLightning();
+      if (bannerTimer) clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => wrap.classList.add('hidden'), 6000);
+    }
+    document.getElementById('closeSuccessBanner').addEventListener('click', () => document.getElementById('successBannerWrap').classList.add('hidden'));
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       isLight = !isLight;
@@ -683,21 +664,6 @@
     document.getElementById('langToggleBtn').addEventListener('click', () => {
       lang = lang === 'km' ? 'en' : 'km';
       showToast(lang === 'km' ? 'ភាសាខ្មែរ' : 'English', 'info');
-    });
-
-    // Main Tab Switching
-    document.getElementById('tabDownloaderBtn').addEventListener('click', () => {
-      document.getElementById('downloaderView').classList.remove('hidden');
-      document.getElementById('dubbingView').classList.add('hidden');
-      document.getElementById('tabDownloaderBtn').classList.add('active');
-      document.getElementById('tabDubbingBtn').classList.remove('active');
-    });
-
-    document.getElementById('tabDubbingBtn').addEventListener('click', () => {
-      document.getElementById('dubbingView').classList.remove('hidden');
-      document.getElementById('downloaderView').classList.add('hidden');
-      document.getElementById('tabDubbingBtn').classList.add('active');
-      document.getElementById('tabDownloaderBtn').classList.remove('active');
     });
 
     // 3. DOWNLOADER
@@ -727,7 +693,7 @@
 
       const btn = document.getElementById('analyzeBtn');
       btn.disabled = true;
-      btn.textContent = 'កំពុងវិភាគ...';
+      btn.textContent = 'កំពុងទាញយក...';
 
       try {
         const res = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
@@ -735,6 +701,9 @@
         if (!res.ok) throw new Error(data.error || 'Error');
         state.currentVideo = { ...data, url };
         state.selectedQualityId = data.qualities[0].id;
+        state.readyShareFile = null;
+        state.readyShareKey = '';
+        document.getElementById('savePhotosLabel').textContent = 'រក្សាទុកចូលរូបភាព (Phone Photos)';
         showSingleResult();
         document.getElementById('resultSection').classList.remove('hidden');
         spawnLightning();
@@ -742,7 +711,7 @@
         showToast(err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="search" class="w-4 h-4"></i><span>វិភាគ</span>';
+        btn.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i><span>ទាញយក</span>';
         lucide.createIcons();
       }
     });
@@ -772,7 +741,6 @@
       renderQualities();
     }
 
-    // Click thumbnail to watch video preview before downloading
     document.getElementById('previewBox').addEventListener('click', () => {
       const v = state.currentVideo;
       const vid = document.getElementById('inlinePreviewVideo');
@@ -797,6 +765,8 @@
         card.innerHTML = `<div class="flex justify-between items-center"><span class="text-sm font-bold text-theme-title text-white">${q.res}</span><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500 text-white">${q.badge}</span></div><div class="text-xs text-theme-muted text-zinc-400 mt-1">${q.label} • ${q.ext}</div>`;
         card.addEventListener('click', () => {
           state.selectedQualityId = q.id;
+          state.readyShareFile = null;
+          document.getElementById('savePhotosLabel').textContent = 'រក្សាទុកចូលរូបភាព (Phone Photos)';
           document.getElementById('selectedQualitySummary').textContent = `${q.res} • ${q.ext}`;
           renderQualities();
         });
@@ -804,13 +774,30 @@
       });
     }
 
-    // Save directly to Phone Photos via Web Share API (iOS/Android)
+    // Reliable 2-step / instant Save to Phone Photos (handles iOS Safari gesture expiration)
     document.getElementById('savePhotosBtn').addEventListener('click', async () => {
       const v = state.currentVideo;
       if (!v) return;
+      const key = `${v.url}|${state.selectedQualityId}`;
+      const labelEl = document.getElementById('savePhotosLabel');
       const msgEl = document.getElementById('dlStatusMsg');
+
+      // If file is already fetched & ready, share synchronously inside click gesture!
+      if (state.readyShareFile && state.readyShareKey === key) {
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [state.readyShareFile] })) {
+            await navigator.share({ files: [state.readyShareFile], title: v.title });
+            showSuccessBanner('រួចរាល់! ជ្រើសរើស Save Video ដើម្បីរក្សាទុកចូល Photos។');
+            return;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
       msgEl.classList.remove('hidden');
-      msgEl.textContent = 'កំពុងទាញយកវីដេអូដើម្បីរក្សាទុកចូលរូបភាព (Photos)... សូមរង់ចាំបន្តិច!';
+      msgEl.textContent = 'កំពុងទាញយកវីដេអូត្រៀម Save ចូល Photos... សូមរង់ចាំ!';
+      labelEl.textContent = 'កំពុងទាញយក...';
 
       try {
         const dlUrl = `/api/download?url=${encodeURIComponent(v.url)}&quality=${encodeURIComponent(state.selectedQualityId)}`;
@@ -820,18 +807,33 @@
         const ext = state.selectedQualityId === 'mp3' ? 'mp3' : 'mp4';
         const mime = ext === 'mp3' ? 'audio/mpeg' : 'video/mp4';
         const file = new File([blob], `NIT_TOOLS_${Date.now()}.${ext}`, { type: mime });
+        state.readyShareFile = file;
+        state.readyShareKey = key;
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: v.title });
-          showToast('ជ្រើសរើស Save Video ដើម្បីចូល Photos!', 'success');
+          try {
+            await navigator.share({ files: [file], title: v.title });
+            showSuccessBanner('រួចរាល់! វីដេអូត្រូវបានបញ្ជូនទៅ Save ចូល Photos។');
+            labelEl.textContent = 'រក្សាទុកចូលរូបភាព (Phone Photos)';
+          } catch (shareErr) {
+            if (shareErr.name !== 'AbortError') {
+              // iOS gesture expired during fetch -> ask for 1 quick tap!
+              labelEl.textContent = 'ចុចម្ដងទៀតដើម្បី Save ចូល Photos!';
+              showToast('វីដេអូរួចរាល់! សូមចុចប៊ូតុងបៃតងម្ដងទៀតដើម្បី Save ចូល Photos', 'success');
+            } else {
+              labelEl.textContent = 'រក្សាទុកចូលរូបភាព (Phone Photos)';
+            }
+          }
         } else {
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = file.name;
           a.click();
-          showToast('ទាញយករួចរាល់!', 'success');
+          labelEl.textContent = 'រក្សាទុកចូលរូបភាព (Phone Photos)';
+          showSuccessBanner(`ទាញយក ${state.selectedQualityId} បានជោគជ័យ!`);
         }
       } catch (err) {
+        labelEl.textContent = 'រក្សាទុកចូលរូបភាព (Phone Photos)';
         showToast('កំពុងប្តូរទៅទាញយកធម្មតា...', 'info');
         window.location.href = `/api/download?url=${encodeURIComponent(v.url)}&quality=${encodeURIComponent(state.selectedQualityId)}`;
       } finally {
@@ -843,225 +845,10 @@
       const v = state.currentVideo;
       if (!v) return;
       window.location.href = `/api/download?url=${encodeURIComponent(v.url)}&quality=${encodeURIComponent(state.selectedQualityId)}`;
-      showToast('កំពុងទាញយក...', 'success');
+      setTimeout(() => showSuccessBanner(`កំពុងទាញយក ${v.title} (${state.selectedQualityId})!`), 900);
     });
 
-    // 4. GENERAL AI CHAT WITH CODE BLOCKS
-    function formatAiHtml(text) {
-      let escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      escaped = escaped.replace(/```(\w*)\n([\s\S]*?)```/g, (_, langName, code) => {
-        return `<div class="relative mt-2"><button type="button" onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-red-600 text-[10px] font-bold text-white">Copy</button><pre class="code-block"><code>${code}</code></pre></div>`;
-      });
-      return escaped.replace(/\n/g, '<br>');
-    }
-
-    function appendChatMsg(text, sender = 'ai') {
-      const box = document.getElementById('aiChatMessages');
-      const row = document.createElement('div');
-      row.className = sender === 'user' ? 'flex justify-end' : 'flex gap-2.5 items-start';
-      if (sender === 'user') {
-        row.innerHTML = `<div class="px-3.5 py-2.5 rounded-2xl rounded-tr-none bg-red-600 text-white max-w-[85%]">${text}</div>`;
-      } else {
-        row.innerHTML = `<div class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0"><i data-lucide="zap" class="w-3.5 h-3.5"></i></div><div class="px-3.5 py-2.5 rounded-2xl rounded-tl-none bg-red-500/15 border border-red-500/25 text-theme-body text-zinc-100 max-w-[88%] w-full">${formatAiHtml(text)}</div>`;
-      }
-      box.appendChild(row);
-      lucide.createIcons();
-      box.scrollTop = box.scrollHeight;
-    }
-
-    document.getElementById('aiChatToggleBtn').addEventListener('click', () => {
-      document.getElementById('aiChatModal').classList.remove('hidden');
-      document.getElementById('aiChatInput').focus();
-    });
-    document.getElementById('closeAiChatBtn').addEventListener('click', () => document.getElementById('aiChatModal').classList.add('hidden'));
-
-    document.getElementById('aiChatForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('aiChatInput');
-      const q = inp.value.trim();
-      if (!q) return;
-      inp.value = '';
-      appendChatMsg(q, 'user');
-      state.chatHistory.push({ role: 'user', text: q });
-
-      const box = document.getElementById('aiChatMessages');
-      const typingEl = document.createElement('div');
-      typingEl.className = 'flex gap-2.5 items-start';
-      typingEl.innerHTML = '<div class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i></div><div class="px-3.5 py-2.5 rounded-2xl rounded-tl-none bg-red-500/15 border border-red-500/25 text-zinc-300 text-xs">កំពុងគិត និងសរសេរចម្លើយ...</div>';
-      box.appendChild(typingEl);
-      lucide.createIcons();
-      box.scrollTop = box.scrollHeight;
-
-      try {
-        const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: q, history: state.chatHistory, lang }) });
-        const data = await res.json();
-        const reply = data.reply || 'Error';
-        state.chatHistory.push({ role: 'model', text: reply });
-        typingEl.remove();
-        appendChatMsg(reply, 'ai');
-      } catch (err) {
-        typingEl.remove();
-        appendChatMsg('មិនអាចភ្ជាប់ AI បានទេ!', 'ai');
-      }
-    });
-
-    // 5. CHINESE -> KHMER AI DUBBING STUDIO
-    const dubState = { file: null, jobId: null, subtitles: [] };
-
-    document.getElementById('dubVideoInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      dubState.file = file;
-      const vid = document.getElementById('dubVideoPlayer');
-      vid.src = URL.createObjectURL(file);
-      vid.classList.remove('hidden');
-      document.getElementById('dubEmptyState').classList.add('hidden');
-      document.getElementById('dubStatusText').textContent = `បានផ្ទុកវីដេអូ: ${file.name} — សូមចុច Translate!`;
-    });
-
-    function renderDubTable() {
-      const tbody = document.getElementById('dubTableBody');
-      const tTrack = document.getElementById('timelineTextTrack');
-      const aTrack = document.getElementById('timelineAudioTrack');
-      tbody.innerHTML = '';
-      tTrack.innerHTML = '';
-      aTrack.innerHTML = '';
-
-      if (!dubState.subtitles.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-zinc-500">គ្មានទិន្នន័យ</td></tr>';
-        return;
-      }
-
-      dubState.subtitles.forEach((sub, idx) => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-red-500/10';
-        tr.innerHTML = `
-          <td class="p-1.5"><input type="text" value="${sub.start}" data-idx="${idx}" data-field="start" class="dub-edit w-full bg-black/50 border border-white/10 rounded px-1.5 py-1 text-white" /></td>
-          <td class="p-1.5"><input type="text" value="${sub.end}" data-idx="${idx}" data-field="end" class="dub-edit w-full bg-black/50 border border-white/10 rounded px-1.5 py-1 text-white" /></td>
-          <td class="p-1.5"><input type="text" value="${sub.khmer}" data-idx="${idx}" data-field="khmer" class="dub-edit w-full bg-black/50 border border-white/10 rounded px-2 py-1 text-amber-200" /></td>
-          <td class="p-1.5">
-            <select data-idx="${idx}" data-field="voice" class="dub-edit bg-black/70 border border-white/10 rounded px-1.5 py-1 text-white">
-              <option value="Male" ${sub.voice === 'Male' ? 'selected' : ''}>Male</option>
-              <option value="Female" ${sub.voice === 'Female' ? 'selected' : ''}>Female</option>
-            </select>
-          </td>
-          <td class="p-1.5 text-[11px] font-bold ${sub.ready ? 'text-emerald-400' : 'text-zinc-400'}">${sub.ready ? 'Ready' : 'Pending'}</td>
-          <td class="p-1.5"><button type="button" data-del="${idx}" class="dub-del text-red-400 hover:text-red-300">✕</button></td>
-        `;
-        tbody.appendChild(tr);
-
-        const segT = document.createElement('div');
-        segT.className = 'h-full flex-1 rounded-sm bg-emerald-500/70';
-        tTrack.appendChild(segT);
-
-        const segA = document.createElement('div');
-        segA.className = `h-full flex-1 rounded-sm ${sub.ready ? 'bg-indigo-500' : 'bg-zinc-700'}`;
-        aTrack.appendChild(segA);
-      });
-
-      document.querySelectorAll('.dub-edit').forEach(inp => {
-        inp.addEventListener('change', (e) => {
-          const i = Number(e.target.getAttribute('data-idx'));
-          const f = e.target.getAttribute('data-field');
-          dubState.subtitles[i][f] = e.target.value;
-        });
-      });
-
-      document.querySelectorAll('.dub-del').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          dubState.subtitles.splice(Number(e.target.getAttribute('data-del')), 1);
-          renderDubTable();
-        });
-      });
-    }
-
-    document.getElementById('dubAddRowBtn').addEventListener('click', () => {
-      dubState.subtitles.push({ start: '00:00.00', end: '00:02.00', khmer: 'អត្ថបទថ្មី', voice: 'Male', ready: false });
-      renderDubTable();
-    });
-
-    document.getElementById('dubTranslateBtn').addEventListener('click', async () => {
-      if (!dubState.file) return showToast('សូម Upload វីដេអូជាមុនសិន!', 'error');
-      document.getElementById('dubStatusText').textContent = 'កំពុងវិភាគសំឡេងចិន និងបកប្រែជាខ្មែរ... សូមរង់ចាំ!';
-      const fd = new FormData();
-      fd.append('video', dubState.file);
-
-      try {
-        const res = await fetch('/api/dub/upload_translate', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed');
-        dubState.jobId = data.job_id;
-        dubState.subtitles = (data.subtitles || []).map(s => ({ ...s, ready: false }));
-        renderDubTable();
-        document.getElementById('dubStatusText').textContent = `បកប្រែបាន ${dubState.subtitles.length} ឃ្លារួចរាល់! ឥឡូវចុច Generate Audio!`;
-        showToast('បកប្រែរឿងចិន -> ខ្មែរ បានជោគជ័យ!', 'success');
-      } catch (err) {
-        document.getElementById('dubStatusText').textContent = err.message;
-        showToast(err.message, 'error');
-      }
-    });
-
-    document.getElementById('dubGenAudioBtn').addEventListener('click', async () => {
-      if (!dubState.subtitles.length) return showToast('គ្មានអត្ថបទសម្រាប់បង្កើតសំឡេង!', 'error');
-      document.getElementById('dubStatusText').textContent = 'កំពុងបង្កើតសំឡេងនិយាយភាសាខ្មែរ (Male/Female)...';
-      try {
-        const res = await fetch('/api/dub/generate_audio', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ job_id: dubState.jobId, subtitles: dubState.subtitles })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed');
-        dubState.subtitles.forEach(s => s.ready = true);
-        renderDubTable();
-        document.getElementById('dubStatusText').textContent = 'បង្កើតសំឡេងខ្មែររួចរាល់ ១០០%! ឥឡូវអាចចុច Export Video!';
-        showToast('បង្កើតសំឡេងខ្មែររួចរាល់!', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
-
-    document.getElementById('dubExportBtn').addEventListener('click', async () => {
-      if (!dubState.jobId) return showToast('សូម Translate និង Generate Audio ជាមុនសិន!', 'error');
-      document.getElementById('dubStatusText').textContent = 'កំពុងផលិតវីដេអូនិយាយខ្មែរ (Exporting MP4)... សូមរង់ចាំ!';
-      try {
-        const res = await fetch('/api/dub/export', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            job_id: dubState.jobId,
-            subtitles: dubState.subtitles,
-            bgm_volume: document.getElementById('dubBgmVol').value,
-            burn_subs: document.getElementById('dubBurnSubs').checked
-          })
-        });
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || 'Export failed');
-        }
-        const blob = await res.blob();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `NIT_TOOLS_Khmer_Dubbed_${dubState.jobId}.mp4`;
-        a.click();
-        document.getElementById('dubStatusText').textContent = 'Export វីដេអូបានជោគជ័យ!';
-        showToast('Export វីដេអូបានជោគជ័យ!', 'success');
-      } catch (err) {
-        document.getElementById('dubStatusText').textContent = err.message;
-        showToast(err.message, 'error');
-      }
-    });
-
-    document.getElementById('dubExportSrtBtn').addEventListener('click', () => {
-      if (!dubState.subtitles.length) return;
-      const srt = dubState.subtitles.map((s, i) => `${i + 1}\n${s.start} --> ${s.end}\n${s.khmer}\n`).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([srt], { type: 'text/plain' }));
-      a.download = 'NIT_TOOLS_Khmer.srt';
-      a.click();
-    });
-
-    // 6. PUBLIC COMMENTS & LIVE VISITOR STATS
+    // 4. PUBLIC COMMENTS & LIVE VISITOR STATS
     let sid = '';
     try { sid = sessionStorage.getItem('nit_sid') || ''; } catch (e) {}
     const isNewVisit = !sid;

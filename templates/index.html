@@ -188,28 +188,46 @@
       50% { transform: rotate(28deg); }
     }
 
+    @keyframes waveHelloArm {
+      0% { transform: rotate(65deg); }
+      15% { transform: rotate(-16deg); }
+      35% { transform: rotate(18deg); }
+      55% { transform: rotate(-18deg); }
+      75% { transform: rotate(18deg); }
+      100% { transform: rotate(-16deg); }
+    }
+
+    @keyframes waveHelloLoop {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(20deg); }
+    }
+
     .splash-bunny-run {
-      animation: bunnyRunInLeft 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, bunnyJump 1.2s ease-in-out 1.35s infinite;
+      animation: bunnyRunInLeft 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, bunnyJump 1.1s ease-in-out 1.25s infinite;
       transform-origin: bottom center;
     }
 
     .splash-bubble-pop {
       opacity: 0;
-      animation: bubblePop 0.45s ease-out 0.95s forwards;
+      animation: bubblePop 0.45s ease-out 1.3s forwards;
     }
 
     .corner-bunny-run {
-      animation: bunnyRunInRight 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards, bunnyJump 1.5s ease-in-out 1.2s infinite;
+      animation: bunnyRunInRight 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards, bunnyJump 1.4s ease-in-out 1.2s infinite;
       transform-origin: bottom center;
     }
 
     .corner-bubble-pop {
       opacity: 0;
-      animation: bubblePop 0.4s ease-out 0.85s forwards;
+      animation: bubblePop 0.4s ease-out 1.15s forwards;
     }
 
-    .arm-left { animation: waveLeft 0.55s ease-in-out infinite; transform-origin: 62px 108px; }
-    .arm-right { animation: waveRight 0.55s ease-in-out infinite; transform-origin: 118px 108px; }
+    .arm-left { animation: waveLeft 0.7s ease-in-out 1.2s infinite; transform-origin: 60px 112px; }
+    .arm-wave-hi {
+      transform: rotate(65deg);
+      transform-origin: 120px 112px;
+      animation: waveHelloArm 1.4s ease-in-out 1.15s forwards, waveHelloLoop 0.55s ease-in-out 2.55s infinite;
+    }
 
     .quality-card {
       border: 1px solid var(--surface-border);
@@ -319,10 +337,11 @@
         <ellipse cx="110" cy="40" rx="14" ry="34" transform="rotate(8 110 40)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
         <ellipse cx="110" cy="42" rx="7" ry="22" transform="rotate(8 110 42)" fill="#ff1e38"/>
         <g class="arm-left">
-          <ellipse cx="44" cy="100" rx="20" ry="11" transform="rotate(-35 44 100)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+          <ellipse cx="44" cy="116" rx="18" ry="10" transform="rotate(-25 44 116)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
         </g>
-        <g class="arm-right">
-          <ellipse cx="136" cy="100" rx="20" ry="11" transform="rotate(35 136 100)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        <g class="arm-wave-hi">
+          <ellipse cx="136" cy="84" rx="12" ry="24" transform="rotate(28 136 84)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+          <circle cx="144" cy="67" r="4.5" fill="#fda4af"/>
         </g>
         <rect x="56" y="102" width="68" height="62" rx="30" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
         <rect x="66" y="122" width="48" height="18" rx="6" fill="#ff1e38"/>
@@ -558,11 +577,12 @@
       <ellipse cx="110" cy="40" rx="14" ry="34" transform="rotate(8 110 40)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
       <ellipse cx="110" cy="42" rx="7" ry="22" transform="rotate(8 110 42)" fill="#ff1e38"/>
       <g class="arm-left">
-        <ellipse cx="44" cy="100" rx="20" ry="11" transform="rotate(-35 44 100)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-      </g>
-      <g class="arm-right">
-        <ellipse cx="136" cy="100" rx="20" ry="11" transform="rotate(35 136 100)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-      </g>
+          <ellipse cx="44" cy="116" rx="18" ry="10" transform="rotate(-25 44 116)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+        </g>
+        <g class="arm-wave-hi">
+          <ellipse cx="136" cy="84" rx="12" ry="24" transform="rotate(28 136 84)" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+          <circle cx="144" cy="67" r="4.5" fill="#fda4af"/>
+        </g>
       <rect x="56" y="102" width="68" height="62" rx="30" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
       <rect x="66" y="122" width="48" height="18" rx="6" fill="#ff1e38"/>
       <text x="90" y="134" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">NIT TOOLS</text>
@@ -614,7 +634,7 @@
       }, 450);
     }
     splash.addEventListener('click', hideSplash);
-    setTimeout(hideSplash, 3200);
+    setTimeout(hideSplash, 3800);
 
     // Clicking the corner bunny makes it replay its run-in & jump
     if (cornerBunnyWrap) {
@@ -740,6 +760,7 @@
         pasteHint: 'សូមចុច Ctrl+V ដើម្បីបិទភ្ជាប់',
         needUrl: 'សូមបិទភ្ជាប់តំណភ្ជាប់ជាមុនសិន!',
         preparingPhotos: 'កំពុងទាញយកវីដេអូត្រៀម Save ចូល Photos... សូមរង់ចាំ!',
+        downloadingFileWait: 'កំពុងទាញយកឯកសារ... សូមរង់ចាំបន្តិច!',
         commentSent: 'បានផ្ញើមតិយោបល់!',
         defaultAuthor: 'អ្នកប្រើប្រាស់'
       },
@@ -781,6 +802,7 @@
         pasteHint: 'Press Ctrl+V to paste your link',
         needUrl: 'Please paste a video URL first!',
         preparingPhotos: 'Preparing video to save to Photos... Please wait!',
+        downloadingFileWait: 'Downloading video file... Please wait!',
         commentSent: 'Comment posted!',
         defaultAuthor: 'User'
       }
@@ -1033,11 +1055,48 @@
       }
     });
 
-    document.getElementById('startDownloadBtn').addEventListener('click', () => {
+    document.getElementById('startDownloadBtn').addEventListener('click', async () => {
       const v = state.currentVideo;
       if (!v) return;
-      window.location.href = `/api/download?url=${encodeURIComponent(v.url)}&quality=${encodeURIComponent(state.selectedQualityId)}`;
-      setTimeout(() => showSuccessBanner(`${v.title} (${state.selectedQualityId})`), 900);
+      const btn = document.getElementById('startDownloadBtn');
+      const msgEl = document.getElementById('dlStatusMsg');
+      const origHtml = btn.innerHTML;
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${t('downloadingBtn')}</span>`;
+      lucide.createIcons();
+      msgEl.classList.remove('hidden');
+      msgEl.textContent = t('downloadingFileWait');
+
+      try {
+        const dlUrl = `/api/download?url=${encodeURIComponent(v.url)}&quality=${encodeURIComponent(state.selectedQualityId)}`;
+        const resp = await fetch(dlUrl);
+        if (!resp.ok) {
+          let errMsg = 'Download failed';
+          try { const errJson = await resp.json(); if (errJson.error) errMsg = errJson.error; } catch (e) {}
+          throw new Error(errMsg);
+        }
+        const blob = await resp.blob();
+        const ext = state.selectedQualityId === 'mp3' ? 'mp3' : 'mp4';
+        const safeTitle = (v.title || 'video').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+        const a = document.createElement('a');
+        const blobUrl = URL.createObjectURL(blob);
+        a.href = blobUrl;
+        a.download = `NIT_TOOLS_${safeTitle}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+        showSuccessBanner(`${v.title} (${state.selectedQualityId})`);
+      } catch (err) {
+        showToast(err.message || 'Download failed', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        msgEl.classList.add('hidden');
+        lucide.createIcons();
+      }
     });
 
     // 4. PUBLIC COMMENTS & LIVE VISITOR STATS

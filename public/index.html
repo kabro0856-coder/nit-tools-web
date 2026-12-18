@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>NIT Download — ទាញយកវីដេអូ TikTok, YouTube & More</title>
+
+  <!-- PWA & Add to Home Screen Tags (logo.png) -->
+  <meta name="description" content="NIT Download - ទាញយកវីដេអូ TikTok គ្មាន Watermark, YouTube, Facebook, Instagram និងវេបសាយផ្សេងៗបានលឿន" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NIT Download" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.png" />
+
+  <!-- Tailwind CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #09090b;
+      --bg-card: #121216;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: #f4f4f5;
+      font-family: 'Noto Sans Khmer', 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient background glow */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .glow-red {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, 120vw);
+      height: 360px;
+      background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.12) 45%, transparent 72%);
+      filter: blur(40px);
+    }
+    .glow-amber {
+      position: absolute;
+      bottom: -140px;
+      right: -80px;
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.12), transparent 68%);
+      filter: blur(50px);
+    }
+
+    /* Animated multi-color running border light (NIT signature) */
+    @property --border-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+    @keyframes spinBorder {
+      to { --border-angle: 360deg; }
+    }
+
+    .rgb-card-wrap {
+      position: relative;
+      border-radius: 24px;
+      padding: 2px;
+      background: conic-gradient(
+        from var(--border-angle),
+        #ef4444,
+        #f59e0b,
+        #ec4899,
+        #3b82f6,
+        #f59e0b,
+        #ef4444
+      );
+      animation: spinBorder 5s linear infinite;
+      box-shadow: 0 20px 60px -15px rgba(239, 68, 68, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+    .rgb-card-inner {
+      background: linear-gradient(180deg, rgba(20, 20, 25, 0.98) 0%, rgba(12, 12, 16, 0.99) 100%);
+      border-radius: 22px;
+      backdrop-filter: blur(18px);
+    }
+
+    /* Subtle pulse for active platform pill */
+    .platform-pill {
+      transition: all 0.22s ease;
+    }
+    .platform-pill.active {
+      border-color: rgba(245, 158, 11, 0.85);
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.18));
+      color: #fff;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* Format card hover */
+    .format-card {
+      transition: all 0.2s ease;
+    }
+    .format-card:hover {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-1px);
+    }
+    .format-card.selected {
+      border-color: #f59e0b;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(245, 158, 11, 0.12));
+    }
+
+    /* Toast slide-in */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-item {
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Smooth fade */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.32s ease-out;
+    }
+
+    /* Progress shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #fbbf24, #ef4444);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s linear infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-500/30 selection:text-amber-200">
+  <!-- Ambient Glow -->
+  <div class="bg-glow">
+    <div class="glow-red"></div>
+    <div class="glow-amber"></div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#09090b]/80 backdrop-blur-xl">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <a href="#top" class="flex items-center gap-3 shrink-0 group">
+          <div class="relative w-10 h-10 rounded-xl p-[1.5px] bg-gradient-to-br from-red-500 via-amber-400 to-red-600 shadow-lg shadow-red-600/20">
+            <img
+              id="headerLogo"
+              src="./logo.png"
+              alt="NIT Download Logo"
+              class="w-full h-full object-cover rounded-[10px] bg-zinc-950"
+            />
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">NIT</span>
+              <span class="font-bold text-lg tracking-tight text-red-500">Download</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 hidden sm:block">ទាញយកវីដេអូលឿន &bull; គ្មាន Watermark</p>
+          </div>
+        </a>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-amber-500/30 bg-amber-500/10 text-amber-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="modeBadgeText">Live Server</span>
+          </span>
+
+          <button
+            id="openInstallBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white shadow-lg shadow-red-600/25 transition active:scale-95 cursor-pointer"
+          >
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Add to Home</span>
+            <span class="sm:hidden">ដាក់លើអេក្រង់</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+      <!-- Hero Section -->
+      <section class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-red-500/30 bg-red-500/10 text-red-300 text-xs font-medium mb-4">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+          គាំទ្រ TikTok, YouTube, Facebook, Instagram &amp; 1000+ វេបសាយ
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-3">
+          ទាញយកវីដេអូបានលឿនជាមួយ
+          <span class="block mt-1 bg-gradient-to-r from-red-500 via-amber-400 to-orange-500 bg-clip-text text-transparent">
+            NIT Download
+          </span>
+        </h1>
+        <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          គ្រាន់តែបិទភ្ជាប់ Link វីដេអូពី TikTok (គ្មាន Watermark), YouTube, Facebook, Instagram ឬ X ហើយជ្រើសរើសកម្រិត HD / MP3 បានភ្លាមៗ។
+        </p>
+      </section>
+
+      <!-- Main Downloader Card with Running RGB Border -->
+      <section class="rgb-card-wrap max-w-3xl mx-auto mb-8">
+        <div class="rgb-card-inner p-4 sm:p-6">
+
+          <!-- Platform Badges -->
+          <div id="platformBar" class="flex flex-wrap items-center justify-center gap-2 mb-5">
+            <span data-platform="TikTok" class="platform-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300">
+              <i data-lucide="music-2" class="w-3.5 h-3.5"></i> TikTok
+            </span>
+            <span data-platform="YouTube" class="platform-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300">
+              <i data-lucide="youtube" class="w-3.5 h-3.5"></i> YouTube
+            </span>
+            <span data-platform="Facebook" class="platform-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300">
+              <i data-lucide="facebook" class="w-3.5 h-3.5"></i> Facebook
+            </span>
+            <span data-platform="Instagram" class="platform-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300">
+              <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
+            </span>
+            <span data-platform="X (Twitter)" class="platform-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300">
+              <i data-lucide="twitter" class="w-3.5 h-3.5"></i> X / Twitter
+            </span>
+            <span data-platform="Other" class="platform-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-zinc-300">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i> វេបសាយផ្សេងៗ
+            </span>
+          </div>
+
+          <!-- URL Form -->
+          <form id="downloadForm" class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                <i data-lucide="link-2" class="w-4 h-4"></i>
+              </div>
+              <input
+                id="urlInput"
+                type="url"
+                autocomplete="off"
+                placeholder="បិទភ្ជាប់ Link វីដេអូ TikTok, YouTube, FB, IG..."
+                class="w-full h-12 sm:h-14 pl-10 pr-24 rounded-2xl bg-zinc-900/90 border border-white/10 text-sm sm:text-base text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-500/80 focus:ring-2 focus:ring-amber-500/20 transition"
+              />
+              <div class="absolute inset-y-0 right-2 flex items-center gap-1">
+                <button
+                  id="clearBtn"
+                  type="button"
+                  title="សម្អាត"
+                  class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <button
+                  id="pasteBtn"
+                  type="button"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer"
+                >
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                  <span>Paste</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="fetchBtn"
+              type="submit"
+              class="h-12 sm:h-14 px-6 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white shadow-lg shadow-red-600/30 flex items-center justify-center gap-2 transition active:scale-[0.98] shrink-0 cursor-pointer"
+            >
+              <i data-lucide="download" class="w-5 h-5"></i>
+              <span>ទាញយក</span>
+            </button>
+          </form>
+
+          <!-- Sample Links for instant testing -->
+          <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+            <span class="shrink-0">សាកល្បង Link:</span>
+            <button type="button" data-sample="https://www.tiktok.com/@nit999k/video/739000111222333" class="sample-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition cursor-pointer">
+              TikTok Sample
+            </button>
+            <button type="button" data-sample="https://www.youtube.com/watch?v=dQw4w9WgXcQ" class="sample-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition cursor-pointer">
+              YouTube Sample
+            </button>
+            <button type="button" data-sample="https://www.facebook.com/reel/987654321012345" class="sample-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition cursor-pointer">
+              Facebook Reel
+            </button>
+            <button type="button" data-sample="https://www.instagram.com/reel/C8xYz123AbC/" class="sample-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition cursor-pointer">
+              IG Reel
+            </button>
+          </div>
+
+          <!-- Demo Notice -->
+          <div id="demoNotice" class="mt-4 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-2.5 text-xs text-amber-200/90">
+            <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+            <span>វេបសាយ <strong>NIT Download</strong> — ទាញយករួចចុច <strong>រក្សាទុកចូល Photos ទូរស័ព្ទ</strong> (iPhone / Android) ឬទាញយកឯកសារផ្ទាល់។</span>
+          </div>
+
+          <!-- Phone Photos Info Strip -->
+          <div class="mt-3 px-3.5 py-2 rounded-xl bg-zinc-900/70 border border-white/10 flex items-center gap-2 text-xs text-zinc-300">
+            <i data-lucide="image-down" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span>ដោនចប់ 100% នឹងមានប៊ូតុង <strong class="text-white">រក្សាទុកចូល Photos ទូរស័ព្ទ</strong> (iPhone / Android) និងទាញយកឯកសារផ្ទាល់។</span>
+          </div>
+
+          <!-- Error Box -->
+          <div id="errorBox" class="hidden mt-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-2.5 text-sm text-red-300">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="errorText"></span>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="loadingBox" class="hidden mt-6 p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-5 h-5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+              <span class="text-sm font-medium text-zinc-200">កំពុងវិភាគតំណភ្ជាប់វីដេអូ...</span>
+            </div>
+            <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full w-2/3 progress-bar-fill rounded-full"></div>
+            </div>
+          </div>
+
+          <!-- Video Result Panel -->
+          <div id="resultPanel" class="hidden mt-6 pt-6 border-t border-white/10 fade-up">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              <!-- Thumbnail -->
+              <div class="md:col-span-5">
+                <div class="relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 group">
+                  <div id="thumbVisual" class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-zinc-900 via-red-950/50 to-amber-950/40">
+                    <img id="thumbImg" src="" alt="" class="hidden w-full h-full object-cover absolute inset-0" />
+                    <div id="thumbPlaceholder" class="relative z-10 flex flex-col items-center">
+                      <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center mb-2 border border-white/15">
+                        <i data-lucide="play" class="w-7 h-7 text-amber-400 fill-amber-400/20"></i>
+                      </div>
+                      <span id="thumbPlatformLabel" class="text-xs font-semibold text-zinc-200">Video Preview</span>
+                    </div>
+                  </div>
+                  <span id="resultPlatformBadge" class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/75 backdrop-blur border border-white/15 text-amber-300">
+                    TikTok
+                  </span>
+                  <span id="resultDuration" class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-black/80 text-white">
+                    00:45
+                  </span>
+                </div>
+              </div>
+
+              <!-- Details & Formats -->
+              <div class="md:col-span-7 flex flex-col gap-3">
+                <div>
+                  <h2 id="resultTitle" class="font-bold text-base sm:text-lg text-white leading-snug line-clamp-2"></h2>
+                  <p class="text-xs text-zinc-400 mt-1 flex items-center gap-1.5">
+                    <i data-lucide="user-circle-2" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span id="resultUploader"></span>
+                  </p>
+                </div>
+
+                <!-- Format Choices -->
+                <div id="formatList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+                <!-- Download Trigger + Progress -->
+                <div class="mt-1">
+                  <button
+                    id="confirmDownloadBtn"
+                    type="button"
+                    class="w-full h-11 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
+                  >
+                    <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
+                    <span id="confirmDownloadLabel">ទាញយកឯកសារនេះ</span>
+                  </button>
+                  <div id="dlProgressWrap" class="hidden mt-3">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span id="dlProgressText" class="text-zinc-300 font-medium">កំពុងទាញយក...</span>
+                      <span id="dlProgressPct" class="text-amber-400 font-mono font-semibold">0%</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div id="dlProgressBar" class="h-full w-0 progress-bar-fill rounded-full transition-all duration-150"></div>
+                    </div>
+                    <div id="savedBox" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2.5 text-xs">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="font-bold text-emerald-300 flex items-center gap-1.5">
+                          <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                          <span>រួចរាល់! ជ្រើសកន្លែងរក្សាទុក៖</span>
+                        </p>
+                        <span id="savedSizeText" class="text-[11px] font-mono text-zinc-300"></span>
+                      </div>
+                      <p id="savedPathText" class="font-mono text-[11px] text-zinc-300 truncate"></p>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button id="saveToPhotosBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-bold shadow-md transition active:scale-[0.98] cursor-pointer">
+                          <i data-lucide="image-down" class="w-4 h-4"></i>
+                          <span>រក្សាទុកចូល Photos ទូរស័ព្ទ</span>
+                        </button>
+                        <button id="directDownloadFileBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-zinc-100 font-semibold transition active:scale-[0.98] cursor-pointer">
+                          <i data-lucide="download" class="w-4 h-4"></i>
+                          <span>ទាញយកឯកសារផ្ទាល់</span>
+                        </button>
+                      </div>
+                      <p id="photosHintText" class="text-[11px] text-zinc-400 leading-relaxed">
+                        iPhone (Safari): ចុច <strong>រក្សាទុកចូល Photos</strong> → ជ្រើស <strong>Save Video</strong> ដើម្បីចូល Apple Photos ផ្ទាល់។
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Grid -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto mb-10">
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-red-500/40 transition">
+          <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mb-3 text-red-400">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-sm text-white mb-1">TikTok គ្មាន Watermark</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">ទាញយកវីដេអូ TikTok ច្បាស់ HD ដោយគ្មានជាប់សញ្ញាទឹក (Logo) និងរក្សាសំឡេងដើម។</p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-amber-500/40 transition">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-3 text-amber-400">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-sm text-white mb-1">ជ្រើសកម្រិត HD / MP3</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">គាំទ្រការទាញយក 1080p Full HD, 720p HD, 480p SD ឬបំប្លែងជាឯកសារសំឡេង MP3។</p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-red-500/40 transition">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500/20 to-amber-500/20 border border-amber-500/30 flex items-center justify-center mb-3 text-amber-300">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-sm text-white mb-1">Add to Home Screen</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">មាន <code>manifest.json</code>, <code>sw.js</code> និង <code>apple-touch-icon</code> ភ្ជាប់ <code>logo.png</code> ស្រេច។</p>
+        </div>
+      </section>
+
+      <!-- Download History -->
+      <section class="max-w-4xl mx-auto">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+            <h2 class="font-bold text-sm sm:text-base text-white">ប្រវត្តិទាញយក (Recent Downloads)</h2>
+            <span id="historyCount" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-zinc-300">0</span>
+          </div>
+          <button
+            id="clearHistoryBtn"
+            type="button"
+            class="hidden text-xs text-zinc-400 hover:text-red-400 inline-flex items-center gap-1 transition cursor-pointer"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            សម្អាតទាំងអស់
+          </button>
+        </div>
+
+        <div id="historyEmpty" class="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center">
+          <i data-lucide="folder-down" class="w-8 h-8 text-zinc-600 mx-auto mb-2"></i>
+          <p class="text-sm text-zinc-400">មិនទាន់មានប្រវត្តិទាញយកនៅឡើយទេ</p>
+          <p class="text-xs text-zinc-500 mt-1">បិទភ្ជាប់ Link វីដេអូ ឬចុច Sample ខាងលើដើម្បីសាកល្បង។</p>
+        </div>
+
+        <div id="historyList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-6 mt-8">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+        <div class="flex items-center gap-2">
+          <img id="footerLogo" src="./logo.png" alt="NIT" class="w-5 h-5 rounded-md object-cover" />
+          <span>&copy; 2026 <strong class="text-zinc-300">NIT Download</strong> &mdash; បង្កើតឡើងសម្រាប់ទាញយកវីដេអូលឿន</span>
+        </div>
+        <button id="footerInstallBtn" type="button" class="text-amber-400 hover:text-amber-300 font-medium cursor-pointer">
+          របៀប Add to Home Screen &rarr;
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add to Home Screen (PWA) Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="relative w-full max-w-md rounded-3xl border border-white/15 bg-[#121216] shadow-2xl overflow-hidden fade-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="font-bold text-base text-white">Add to Home Screen (logo.png)</h3>
+        </div>
+        <button id="closeInstallModal" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Phone Home Screen Mock Preview -->
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-zinc-900 via-[#1a1014] to-zinc-950 border border-white/10">
+          <p class="text-[11px] text-zinc-400 text-center mb-3">រូបរាងពេល Add to Home Screen លើទូរស័ព្ទ</p>
+          <div class="grid grid-cols-4 gap-3 items-start text-center">
+            <div class="flex flex-col items-center gap-1 opacity-40">
+              <div class="w-12 h-12 rounded-2xl bg-zinc-800 border border-white/10 flex items-center justify-center">
+                <i data-lucide="camera" class="w-5 h-5 text-zinc-400"></i>
+              </div>
+              <span class="text-[10px] text-zinc-400">Camera</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="relative w-12 h-12 rounded-2xl p-[1.5px] bg-gradient-to-br from-red-500 to-amber-400 shadow-lg shadow-red-600/35">
+                <img id="previewHomeIcon" src="./logo.png" alt="NIT Download" class="w-full h-full object-cover rounded-[14px] bg-zinc-950" />
+              </div>
+              <span class="text-[10px] font-semibold text-white whitespace-nowrap">NIT Download</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 opacity-40">
+              <div class="w-12 h-12 rounded-2xl bg-zinc-800 border border-white/10 flex items-center justify-center">
+                <i data-lucide="image" class="w-5 h-5 text-zinc-400"></i>
+              </div>
+              <span class="text-[10px] text-zinc-400">Photos</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 opacity-40">
+              <div class="w-12 h-12 rounded-2xl bg-zinc-800 border border-white/10 flex items-center justify-center">
+                <i data-lucide="settings" class="w-5 h-5 text-zinc-400"></i>
+              </div>
+              <span class="text-[10px] text-zinc-400">Settings</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom logo.png tester -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+          <div class="text-xs">
+            <p class="font-semibold text-zinc-200">សាកល្បងដាក់ <code>logo.png</code> របស់អ្នក</p>
+            <p class="text-zinc-400 text-[11px]">មើលរូបរាង Icon មុនពេលដាក់លើ Server</p>
+          </div>
+          <label class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-amber-300 cursor-pointer shrink-0 transition">
+            ជ្រើសរូប
+            <input id="logoFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+        </div>
+
+        <!-- OS Tabs -->
+        <div>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-900 border border-white/10 mb-3">
+            <button type="button" data-os="android" class="os-tab py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-red-600 to-amber-500 text-white cursor-pointer">
+              Android (Chrome)
+            </button>
+            <button type="button" data-os="ios" class="os-tab py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer">
+              iPhone (Safari)
+            </button>
+          </div>
+
+          <div id="androidSteps" class="space-y-2 text-xs text-zinc-300">
+            <p>1. បើកវេបសាយ <strong>NIT Download</strong> ក្នុង Google Chrome។</p>
+            <p>2. ចុចប៊ូតុង <strong>Menu (⋮)</strong> នៅជ្រុងខាងលើស្តាំ។</p>
+            <p>3. ជ្រើស <strong>"Add to Home screen"</strong> ឬ <strong>"Install app"</strong>។</p>
+            <p>4. Icon <code>logo.png</code> និងឈ្មោះ <strong>NIT Download</strong> នឹងបង្ហាញលើអេក្រង់ដើម!</p>
+          </div>
+
+          <div id="iosSteps" class="hidden space-y-2 text-xs text-zinc-300">
+            <p>1. បើកវេបសាយ <strong>NIT Download</strong> ក្នុង Safari។</p>
+            <p>2. ចុចប៊ូតុង <strong>Share (↑)</strong> នៅខាងក្រោមអេក្រង់។</p>
+            <p>3. អូសចុះហើយជ្រើស <strong>"Add to Home Screen"</strong>។</p>
+            <p>4. ចុច <strong>Add</strong> — <code>apple-touch-icon</code> (<code>logo.png</code>) នឹងបង្ហាញស្អាត!</p>
+          </div>
+        </div>
+
+        <button
+          id="nativeInstallBtn"
+          type="button"
+          class="hidden w-full h-11 rounded-xl font-bold text-sm bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          ដំឡើង NIT Download ឥឡូវនេះ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container (Bottom Right / Taskbar position) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-[90vw] sm:max-w-xs pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'nit_download_history_v1';
+      let historyItems = [];
+      let currentVideo = null;
+      let selectedFormatId = null;
+      let deferredPrompt = null;
+      let activeTimer = null;
+
+      // Elements
+      const urlInput = document.getElementById('urlInput');
+      const clearBtn = document.getElementById('clearBtn');
+      const pasteBtn = document.getElementById('pasteBtn');
+      const downloadForm = document.getElementById('downloadForm');
+      const fetchBtn = document.getElementById('fetchBtn');
+      const errorBox = document.getElementById('errorBox');
+      const errorText = document.getElementById('errorText');
+      const loadingBox = document.getElementById('loadingBox');
+      const resultPanel = document.getElementById('resultPanel');
+      const thumbImg = document.getElementById('thumbImg');
+      const thumbPlaceholder = document.getElementById('thumbPlaceholder');
+      const thumbPlatformLabel = document.getElementById('thumbPlatformLabel');
+      const resultPlatformBadge = document.getElementById('resultPlatformBadge');
+      const resultDuration = document.getElementById('resultDuration');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultUploader = document.getElementById('resultUploader');
+      const formatList = document.getElementById('formatList');
+      const confirmDownloadBtn = document.getElementById('confirmDownloadBtn');
+      const confirmDownloadLabel = document.getElementById('confirmDownloadLabel');
+      const dlProgressWrap = document.getElementById('dlProgressWrap');
+      const dlProgressBar = document.getElementById('dlProgressBar');
+      const dlProgressText = document.getElementById('dlProgressText');
+      const dlProgressPct = document.getElementById('dlProgressPct');
+      const historyList = document.getElementById('historyList');
+      const historyEmpty = document.getElementById('historyEmpty');
+      const historyCount = document.getElementById('historyCount');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const installModal = document.getElementById('installModal');
+      const openInstallBtn = document.getElementById('openInstallBtn');
+      const footerInstallBtn = document.getElementById('footerInstallBtn');
+      const closeInstallModal = document.getElementById('closeInstallModal');
+      const nativeInstallBtn = document.getElementById('nativeInstallBtn');
+      const logoFileInput = document.getElementById('logoFileInput');
+      const headerLogo = document.getElementById('headerLogo');
+      const footerLogo = document.getElementById('footerLogo');
+      const previewHomeIcon = document.getElementById('previewHomeIcon');
+      const toastContainer = document.getElementById('toastContainer');
+      const androidSteps = document.getElementById('androidSteps');
+      const iosSteps = document.getElementById('iosSteps');
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // Toast helper
+      function showToast(msg, type = 'info') {
+        const el = document.createElement('div');
+        const colors = {
+          success: 'border-emerald-500/40 bg-zinc-950/95 text-emerald-300',
+          error: 'border-red-500/40 bg-zinc-950/95 text-red-300',
+          warning: 'border-amber-500/40 bg-zinc-950/95 text-amber-300',
+          info: 'border-white/15 bg-zinc-950/95 text-zinc-200',
+        };
+        const icons = {
+          success: 'check-circle-2',
+          error: 'alert-circle',
+          warning: 'alert-triangle',
+          info: 'info',
+        };
+        el.className = `toast-item pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-2xl text-xs font-medium backdrop-blur-xl ${colors[type] || colors.info}`;
+        el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+        toastContainer.appendChild(el);
+        refreshIcons();
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      // LocalStorage safe helpers
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          historyItems = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          historyItems = [];
+        }
+        renderHistory();
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems.slice(0, 12)));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+      }
+
+      // Platform detector
+      function detectPlatform(url) {
+        const lower = (url || '').toLowerCase();
+        if (!lower) return null;
+        if (lower.includes('tiktok.com') || lower.includes('vt.tiktok')) return 'TikTok';
+        if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'YouTube';
+        if (lower.includes('facebook.com') || lower.includes('fb.watch') || lower.includes('fb.com')) return 'Facebook';
+        if (lower.includes('instagram.com')) return 'Instagram';
+        if (lower.includes('twitter.com') || lower.includes('x.com')) return 'X (Twitter)';
+        if (lower.startsWith('http://') || lower.startsWith('https://')) return 'Other';
+        return null;
+      }
+
+      function highlightPlatform(platform) {
+        document.querySelectorAll('#platformBar .platform-pill').forEach((pill) => {
+          pill.classList.toggle('active', pill.dataset.platform === platform);
+        });
+      }
+
+      // Mock video analyzer for browser preview mode
+      function buildPreviewData(url) {
+        const platform = detectPlatform(url) || 'Other';
+        const presets = {
+          TikTok: {
+            title: 'វីដេអូ TikTok ពេញនិយម (Preview Demo) #NITDownload',
+            uploader: '@nit999k',
+            duration: '00:38',
+            formats: [
+              { id: 'best_no_wm', label: 'MP4 គ្មាន Watermark', quality: '1080p HD', size: '8.4 MB', type: 'video' },
+              { id: 'video_720', label: 'MP4 សន្សំទំហំ', quality: '720p HD', size: '4.1 MB', type: 'video' },
+              { id: 'video_480', label: 'MP4 ធម្មតា', quality: '480p SD', size: '2.3 MB', type: 'video' },
+              { id: 'audio_mp3', label: 'MP3 សំឡេង', quality: '320kbps', size: '1.1 MB', type: 'audio' }
+            ]
+          },
+          YouTube: {
+            title: 'YouTube Video HD Showcase — NIT Download Preview',
+            uploader: 'NIT Channel Official',
+            duration: '03:32',
+            formats: [
+              { id: 'video_1080', label: 'MP4 Full HD', quality: '1080p', size: '42.6 MB', type: 'video' },
+              { id: 'video_720', label: 'MP4 HD', quality: '720p', size: '21.8 MB', type: 'video' },
+              { id: 'video_480', label: 'MP4 SD', quality: '480p', size: '11.5 MB', type: 'video' },
+              { id: 'audio_mp3', label: 'MP3 សំឡេង', quality: '320kbps', size: '5.4 MB', type: 'audio' }
+            ]
+          },
+          Facebook: {
+            title: 'Facebook Reel & Video HD — NIT Download Preview',
+            uploader: 'NIT Community KH',
+            duration: '01:14',
+            formats: [
+              { id: 'video_1080', label: 'MP4 HD ដើម', quality: '1080p', size: '16.2 MB', type: 'video' },
+              { id: 'video_720', label: 'MP4 HD', quality: '720p', size: '9.4 MB', type: 'video' },
+              { id: 'video_480', label: 'MP4 SD', quality: '480p', size: '5.1 MB', type: 'video' },
+              { id: 'audio_mp3', label: 'MP3 សំឡេង', quality: '192kbps', size: '1.9 MB', type: 'audio' }
+            ]
+          },
+          Instagram: {
+            title: 'Instagram Reel Highlight — NIT Download Preview',
+            uploader: '@nit.design.kh',
+            duration: '00:29',
+            formats: [
+              { id: 'video_1080', label: 'MP4 Reel HD', quality: '1080p', size: '7.8 MB', type: 'video' },
+              { id: 'video_720', label: 'MP4 ធម្មតា', quality: '720p', size: '3.9 MB', type: 'video' },
+              { id: 'audio_mp3', label: 'MP3 សំឡេង', quality: '320kbps', size: '0.9 MB', type: 'audio' }
+            ]
+          },
+          'X (Twitter)': {
+            title: 'X (Twitter) Clip HD — NIT Download Preview',
+            uploader: '@nit999k',
+            duration: '00:52',
+            formats: [
+              { id: 'video_720', label: 'MP4 HD', quality: '720p', size: '10.6 MB', type: 'video' },
+              { id: 'video_480', label: 'MP4 SD', quality: '480p', size: '4.7 MB', type: 'video' },
+              { id: 'audio_mp3', label: 'MP3 សំឡេង', quality: '192kbps', size: '1.3 MB', type: 'audio' }
+            ]
+          },
+          Other: {
+            title: 'វីដេអូពីវេបសាយផ្សេងៗ — NIT Download Preview',
+            uploader: new URL(url).hostname,
+            duration: '02:05',
+            formats: [
+              { id: 'best', label: 'MP4 គុណភាពល្អបំផុត', quality: 'Best', size: '19.5 MB', type: 'video' },
+              { id: 'video_720', label: 'MP4 HD', quality: '720p', size: '11.2 MB', type: 'video' },
+              { id: 'audio_mp3', label: 'MP3 សំឡេង', quality: '192kbps', size: '3.1 MB', type: 'audio' }
+            ]
+          }
+        };
+
+        const picked = presets[platform] || presets.Other;
+        return {
+          url,
+          platform,
+          title: picked.title,
+          uploader: picked.uploader,
+          duration: picked.duration,
+          thumbnail: '',
+          formats: picked.formats
+        };
+      }
+
+      function renderFormats() {
+        if (!currentVideo) return;
+        formatList.innerHTML = '';
+        currentVideo.formats.forEach((f) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `format-card text-left p-2.5 rounded-xl border border-white/10 bg-white/[0.02] flex items-center justify-between gap-2 cursor-pointer ${f.id === selectedFormatId ? 'selected' : ''}`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-8 h-8 rounded-lg ${f.type === 'audio' ? 'bg-amber-500/15 text-amber-400' : 'bg-red-500/15 text-red-400'} flex items-center justify-center shrink-0">
+                <i data-lucide="${f.type === 'audio' ? 'music' : 'video'}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(f.label)}</div>
+                <div class="text-[11px] text-zinc-400">${escapeHtml(f.quality)} &bull; ${escapeHtml(f.size)}</div>
+              </div>
+            </div>
+            <i data-lucide="${f.id === selectedFormatId ? 'check-circle-2' : 'circle'}" class="w-4 h-4 shrink-0 ${f.id === selectedFormatId ? 'text-amber-400' : 'text-zinc-600'}"></i>
+          `;
+          btn.addEventListener('click', () => {
+            selectedFormatId = f.id;
+            renderFormats();
+            confirmDownloadLabel.textContent = `ទាញយក ${f.label} (${f.quality})`;
+          });
+          formatList.appendChild(btn);
+        });
+        refreshIcons();
+      }
+
+      function showResult(data) {
+        currentVideo = data;
+        selectedFormatId = data.formats[0] ? data.formats[0].id : null;
+        resultPlatformBadge.textContent = data.platform;
+        thumbPlatformLabel.textContent = `${data.platform} Ready`;
+        resultDuration.textContent = data.duration || '00:00';
+        resultTitle.textContent = data.title;
+        resultUploader.textContent = data.uploader;
+
+        if (data.thumbnail) {
+          thumbImg.src = data.thumbnail;
+          thumbImg.classList.remove('hidden');
+          thumbPlaceholder.classList.add('opacity-0');
+        } else {
+          thumbImg.classList.add('hidden');
+          thumbPlaceholder.classList.remove('opacity-0');
+        }
+
+        dlProgressWrap.classList.add('hidden');
+        dlProgressBar.style.width = '0%';
+        const first = data.formats[0];
+        confirmDownloadLabel.textContent = first ? `ទាញយក ${first.label} (${first.quality})` : 'ទាញយកឯកសារនេះ';
+        renderFormats();
+        resultPanel.classList.remove('hidden');
+      }
+
+      function renderHistory() {
+        historyCount.textContent = String(historyItems.length);
+        if (!historyItems.length) {
+          historyEmpty.classList.remove('hidden');
+          clearHistoryBtn.classList.add('hidden');
+          historyList.innerHTML = '';
+          return;
+        }
+        historyEmpty.classList.add('hidden');
+        clearHistoryBtn.classList.remove('hidden');
+        historyList.innerHTML = '';
+        historyItems.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 flex items-start justify-between gap-3 hover:border-white/20 transition';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-500/15 text-red-300 border border-red-500/25">${escapeHtml(item.platform)}</span>
+                <span class="text-[11px] font-medium text-amber-300">${escapeHtml(item.quality)}</span>
+              </div>
+              <p class="text-xs font-semibold text-white truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(item.time)}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${item.saved_path ? `<button type="button" data-openpath="${escapeHtml(item.saved_path)}" title="បើក Folder" class="openpath-btn p-2 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i></button>` : ''}
+              <button type="button" data-copy="${escapeHtml(item.url)}" title="ចម្លង Link" class="copy-btn p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-remove="${escapeHtml(item.id)}" title="លុប" class="remove-btn p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+          historyList.appendChild(card);
+        });
+        historyList.querySelectorAll('.openpath-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openPcFolder(btn.dataset.openpath));
+        });
+        historyList.querySelectorAll('.copy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => copyText(btn.dataset.copy));
+        });
+        historyList.querySelectorAll('.remove-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            historyItems = historyItems.filter((h) => h.id !== btn.dataset.remove);
+            saveHistory();
+            renderHistory();
+          });
+        });
+        refreshIcons();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('បានចម្លង Link ហើយ!', 'success'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('បានចម្លង Link ហើយ!', 'success');
+        } catch (e) {
+          showToast('មិនអាចចម្លងបានទេ', 'error');
+        }
+        ta.remove();
+      }
+
+      function showError(msg) {
+        errorText.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+
+      function hideError() {
+        errorBox.classList.add('hidden');
+      }
+
+      // Events
+      urlInput.addEventListener('input', () => {
+        const val = urlInput.value.trim();
+        clearBtn.classList.toggle('hidden', !val);
+        highlightPlatform(detectPlatform(val));
+      });
+
+      clearBtn.addEventListener('click', () => {
+        urlInput.value = '';
+        clearBtn.classList.add('hidden');
+        highlightPlatform(null);
+        resultPanel.classList.add('hidden');
+        hideError();
+        urlInput.focus();
+      });
+
+      pasteBtn.addEventListener('click', async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            urlInput.value = text.trim();
+            urlInput.dispatchEvent(new Event('input'));
+            showToast('បានបិទភ្ជាប់ Link!', 'success');
+          } else {
+            showToast('Clipboard ទទេ', 'warning');
+          }
+        } catch (e) {
+          urlInput.focus();
+          showToast('សូមចុច Ctrl+V ឬ Paste ក្នុងប្រអប់', 'info');
+        }
+      });
+
+      document.querySelectorAll('.sample-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          urlInput.value = btn.dataset.sample;
+          urlInput.dispatchEvent(new Event('input'));
+          analyzeUrl(btn.dataset.sample);
+        });
+      });
+
+      downloadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        analyzeUrl(urlInput.value.trim());
+      });
+
+      function analyzeUrl(url) {
+        hideError();
+        if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
+          showError('សូមបញ្ចូលតំណភ្ជាប់ (URL) ដែលចាប់ផ្តើមដោយ https:// ឬ http://');
+          showToast('តំណភ្ជាប់មិនត្រឹមត្រូវ', 'error');
+          return;
+        }
+        try {
+          new URL(url);
+        } catch (e) {
+          showError('ទម្រង់ Link មិនត្រឹមត្រូវទេ សូមពិនិត្យម្តងទៀត។');
+          return;
+        }
+
+        resultPanel.classList.add('hidden');
+        loadingBox.classList.remove('hidden');
+        fetchBtn.disabled = true;
+
+        fetch('/api/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        })
+          .then(async (res) => {
+            const payload = await res.json();
+            if (!res.ok) throw new Error(payload.error || 'មិនអាចទាញយកព័ត៌មានវីដេអូបានទេ');
+            return payload;
+          })
+          .then((data) => {
+            loadingBox.classList.add('hidden');
+            fetchBtn.disabled = false;
+            showResult(data);
+            showToast(`រកឃើញវីដេអូ ${data.platform} រួចរាល់!`, 'success');
+          })
+          .catch((err) => {
+            loadingBox.classList.add('hidden');
+            fetchBtn.disabled = false;
+            showError(err.message || 'មិនអាចភ្ជាប់ទៅ Server បានទេ');
+            showToast('បរាជ័យក្នុងការវិភាគ Link', 'error');
+          });
+      }
+
+      confirmDownloadBtn.addEventListener('click', () => {
+        if (!currentVideo) return;
+        const fmt = currentVideo.formats.find((f) => f.id === selectedFormatId) || currentVideo.formats[0];
+        if (!fmt) return;
+
+        if (activeTimer) {
+          clearInterval(activeTimer);
+          activeTimer = null;
+        }
+        const savedBoxEl = document.getElementById('savedBox');
+        if (savedBoxEl) savedBoxEl.classList.add('hidden');
+        dlProgressWrap.classList.remove('hidden');
+        confirmDownloadBtn.disabled = true;
+        dlProgressBar.style.width = '5%';
+        dlProgressPct.textContent = '0%';
+        dlProgressText.textContent = 'កំពុងចាប់ផ្តើមទាញយក...';
+
+        fetch('/api/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: currentVideo.url, format: fmt.id })
+        })
+          .then(async (res) => {
+            const payload = await res.json();
+            if (!res.ok) throw new Error(payload.error || 'មិនអាចចាប់ផ្តើមទាញយកបានទេ');
+            return payload.job_id;
+          })
+          .then((jobId) => {
+            activeTimer = setInterval(async () => {
+              try {
+                const pr = await fetch(`/api/progress/${encodeURIComponent(jobId)}`);
+                const st = await pr.json();
+                if (!pr.ok) throw new Error(st.error || 'ការទាញយកត្រូវបានផ្អាក');
+
+                const pct = Math.max(0, Math.min(100, Number(st.percent || 0)));
+                dlProgressBar.style.width = pct + '%';
+                dlProgressPct.textContent = pct + '%';
+
+                const metaParts = [st.message || 'កំពុងទាញយក...'];
+                if (st.speed) metaParts.push(st.speed);
+                if (st.eta) metaParts.push('ETA ' + st.eta);
+                dlProgressText.textContent = metaParts.join(' • ');
+
+                if (st.status === 'done') {
+                  clearInterval(activeTimer);
+                  activeTimer = null;
+                  confirmDownloadBtn.disabled = false;
+                  dlProgressBar.style.width = '100%';
+                  dlProgressPct.textContent = '100%';
+                  dlProgressText.textContent = 'រួចរាល់! អាចរក្សាទុកចូល Photos បាន។';
+                  const fileUrl = `/api/file/${encodeURIComponent(jobId)}`;
+                  const fname = st.filename || 'NIT_Download.mp4';
+                  const fext = (st.ext || 'mp4').toLowerCase();
+                  const sizeMb = st.size_bytes ? (st.size_bytes / (1024 * 1024)).toFixed(1) + ' MB' : '';
+
+                  const savedBoxEl = document.getElementById('savedBox');
+                  const savedPathTextEl = document.getElementById('savedPathText');
+                  const savedSizeTextEl = document.getElementById('savedSizeText');
+                  const saveToPhotosBtn = document.getElementById('saveToPhotosBtn');
+                  const directDownloadFileBtn = document.getElementById('directDownloadFileBtn');
+
+                  if (savedBoxEl) {
+                    savedPathTextEl.textContent = fname;
+                    savedPathTextEl.title = fname;
+                    if (savedSizeTextEl) savedSizeTextEl.textContent = sizeMb;
+                    savedBoxEl.classList.remove('hidden');
+
+                    if (directDownloadFileBtn) {
+                      directDownloadFileBtn.onclick = () => triggerBrowserDownload(fileUrl, fname);
+                    }
+                    if (saveToPhotosBtn) {
+                      saveToPhotosBtn.onclick = () => saveVideoToPhotos(fileUrl, fname, fext, saveToPhotosBtn);
+                    }
+                    refreshIcons();
+                  }
+
+                  const now = new Date();
+                  const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' • ' + now.toLocaleDateString('en-GB');
+                  historyItems.unshift({
+                    id: 'dl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    url: currentVideo.url,
+                    platform: currentVideo.platform,
+                    title: currentVideo.title,
+                    quality: fmt.label,
+                    time: timeStr
+                  });
+                  saveHistory();
+                  renderHistory();
+                  showToast('ទាញយករួចរាល់! ចុច រក្សាទុកចូល Photos', 'success');
+                } else if (st.status === 'error') {
+                  clearInterval(activeTimer);
+                  activeTimer = null;
+                  confirmDownloadBtn.disabled = false;
+                  dlProgressText.textContent = st.message || 'បរាជ័យក្នុងការទាញយក';
+                  showError(st.message || 'បរាជ័យក្នុងការទាញយក');
+                  showToast('ទាញយកបរាជ័យ', 'error');
+                }
+              } catch (pollErr) {
+                clearInterval(activeTimer);
+                activeTimer = null;
+                confirmDownloadBtn.disabled = false;
+                showError(pollErr.message || 'ដាច់ការភ្ជាប់ទៅ Server');
+                showToast('មានបញ្ហាក្នុងការទាញយក', 'error');
+              }
+            }, 400);
+          })
+          .catch((err) => {
+            confirmDownloadBtn.disabled = false;
+            dlProgressWrap.classList.add('hidden');
+            showError(err.message || 'មិនអាចភ្ជាប់ទៅ Server បានទេ');
+            showToast('បរាជ័យក្នុងការចាប់ផ្តើម', 'error');
+          });
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        historyItems = [];
+        saveHistory();
+        renderHistory();
+        showToast('បានសម្អាតប្រវត្តិទាញយក', 'info');
+      });
+
+      // Install modal handlers
+      function openModal() {
+        installModal.classList.remove('hidden');
+        refreshIcons();
+      }
+      function closeModal() {
+        installModal.classList.add('hidden');
+      }
+      openInstallBtn.addEventListener('click', openModal);
+      footerInstallBtn.addEventListener('click', openModal);
+      closeInstallModal.addEventListener('click', closeModal);
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) closeModal();
+      });
+
+      document.querySelectorAll('.os-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const os = tab.dataset.os;
+          document.querySelectorAll('.os-tab').forEach((t) => {
+            const active = t.dataset.os === os;
+            t.className = active
+              ? 'os-tab py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-red-600 to-amber-500 text-white cursor-pointer'
+              : 'os-tab py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer';
+          });
+          androidSteps.classList.toggle('hidden', os !== 'android');
+          iosSteps.classList.toggle('hidden', os !== 'ios');
+        });
+      });
+
+      // Custom logo.png live tester
+      logoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const src = reader.result;
+          headerLogo.src = src;
+          footerLogo.src = src;
+          previewHomeIcon.src = src;
+          showToast('បានប្តូររូប Logo សាកល្បងហើយ!', 'success');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // PWA install prompt listener
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        nativeInstallBtn.classList.remove('hidden');
+      });
+
+      nativeInstallBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        nativeInstallBtn.classList.add('hidden');
+        closeModal();
+      });
+
+      // Register PWA Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Web Download & Save to Phone Photos (Web Share API) helpers
+      function triggerBrowserDownload(url, filename) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename || '';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('កំពុងទាញយកឯកសារចូលទូរស័ព្ទ/PC!', 'success');
+      }
+
+      async function saveVideoToPhotos(fileUrl, filename, ext, btn) {
+        const origHtml = btn.innerHTML;
+        const mime = ext === 'mp3' ? 'audio/mpeg' : ext === 'm4a' ? 'audio/mp4' : 'video/mp4';
+        try {
+          btn.disabled = true;
+          btn.innerHTML = '<span>កំពុងរៀបចំឯកសារ...</span>';
+
+          const res = await fetch(fileUrl);
+          if (!res.ok) throw new Error('មិនអាចទាញឯកសារពី Server បានទេ');
+          const blob = await res.blob();
+          const file = new File([blob], filename, { type: mime });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: filename
+            });
+            showToast('រួចរាល់! សូមជ្រើស "Save Video" ដើម្បីចូល Photos', 'success');
+          } else {
+            // Fallback for desktop / browsers without file share sheet
+            const blobUrl = URL.createObjectURL(blob);
+            triggerBrowserDownload(blobUrl, filename);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            showToast('Browser នេះមិនគាំទ្រ Share ផ្ទាល់ទេ — បានទាញយកជំនួសហើយ', 'info');
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            showToast('បានបោះបង់ការរក្សាទុក', 'info');
+          } else {
+            triggerBrowserDownload(fileUrl, filename);
+            showToast('បានប្តូរទៅទាញយកឯកសារផ្ទាល់ជំនួស', 'warning');
+          }
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          refreshIcons();
+        }
+      }
+
+      // Check Server & FFmpeg status
+      fetch('/api/health')
+        .then((r) => r.json())
+        .then((h) => {
+          const badge = document.getElementById('modeBadge');
+          const badgeText = document.getElementById('modeBadgeText');
+          if (!badge || !badgeText) return;
+          if (h.ffmpeg) {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+            badgeText.textContent = 'Live • FFmpeg HD';
+          } else {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-amber-500/30 bg-amber-500/10 text-amber-300';
+            badgeText.textContent = 'Live • MP4 Mode';
+          }
+        })
+        .catch(() => {});
+
+      // Init
+      loadHistory();
+      refreshIcons();
+    })();
+  </script>
+</body>
+</html>
